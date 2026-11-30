@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111a24">
+  <title>Physics Lab | Magnet &amp; Generator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 5v13a8 8 0 0016 0V5' fill='none' stroke='%23ffa980' stroke-width='7'/%3E%3Cpath d='M24 5v8' stroke='%237ddce9' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./lab.css">
+</head>
+<body>
+<main id="lab" aria-label="Interactive three-dimensional magnet and generator laboratory">
+  <canvas id="scene" aria-label="3D induction bench and hydro dam. Move the magnet, crank the generator, or open the water gates. Use Orbit to rotate the view."></canvas>
+  <header class="topbar">
+    <a class="brand" href="/science/experiments" target="_top" aria-label="All science experiments"><span class="brand-mark" aria-hidden="true">&#x2229;</span><span>PHYSICS<span class="brand-sub">THE EXPERIMENT LAB</span></span></a>
+    <div class="title"><span class="eyebrow">EXPERIMENT 003 / ELECTROMAGNETISM</span><h1>Magnet &amp; Generator</h1></div>
+    <div class="top-actions"><button id="helpButton" class="quiet" aria-expanded="false" aria-controls="helpPanel">How it works</button><button id="fullscreenButton" class="icon" aria-label="Toggle fullscreen">&#x26F6;</button></div>
+  </header>
+  <section class="mission glass" aria-label="Current experiment">
+    <div class="mission-heading"><span id="experimentTag" class="eyebrow">01 / THE FIRST SPARK</span><span id="badge">EXPLORE</span></div>
+    <h2 id="missionTitle">Motion makes the difference.</h2>
+    <p id="missionText">A moving magnet changes the flux through the coil. Watch the needle reverse as the magnet enters and leaves.</p>
+    <div id="challengeProgress" class="progress" role="progressbar" aria-label="Town power hold progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div id="challengeFill"></div></div>
+    <p id="challengeStatus" role="status" hidden></p>
+  </section>
+
+  <aside id="controlsPanel" class="panel controls glass" aria-label="Apparatus controls">
+    <div class="panel-heading"><span class="eyebrow">BUILD YOUR GENERATOR</span><button class="quiet panel-close" data-close aria-label="Close controls">Close</button></div>
+    <label class="field-label" for="experimentSelect">Choose an experiment</label>
+    <select id="experimentSelect">
+      <option value="spark">01 / The first spark</option><option value="still">02 / Hold the magnet still</option>
+      <option value="turns">03 / More turns, more voltage</option><option value="open">04 / Break the circuit</option>
+      <option value="generator">05 / Make alternating current</option><option value="town">06 / Power the town</option><option value="free">07 / Free laboratory</option>
+      <option value="hydro">08 / Hydro dam &amp; turbine</option>
+    </select>
+    <div class="select-row"><label for="mode">Machine<select id="mode"><option value="linear">Sliding magnet</option><option value="generator">Rotating generator</option><option value="hydro">Hydro turbine</option></select></label><label for="load">Load<select id="load"><option value="lamp">6 W lamp</option><option value="town">12 W town</option></select></label></div>
+    <div class="field"><label for="turns">Coil turns <output id="turnsValue">100</output></label><input id="turns" type="range" min="20" max="240" step="20" value="100"><div class="range-labels"><span>fewer windings</span><span>more windings</span></div></div>
+    <div class="field"><label for="field">Magnet strength <output id="fieldValue">60 mT</output></label><input id="field" type="range" min="0.02" max="0.1" step="0.005" value="0.06"><div class="range-labels"><span>weaker field</span><span>stronger field</span></div></div>
+    <div id="gateField" class="field" hidden><label for="gate">Hydro gate opening <output id="gateValue">0%</output></label><input id="gate" type="range" min="0" max="100" step="5" value="0"><div class="range-labels"><span>closed</span><span>fully open</span></div><p class="hint">Open gates to feed the turbine. Close them to cut the flow; the magnet coasts to a stop. You can also click the gate in 3D.</p></div>
+    <div class="field"><label id="driveRateLabel" for="driveRate">Stroke rate <output id="driveRateValue">0.25 Hz</output></label><input id="driveRate" type="range" min="0.15" max="0.75" step="0.05" value="0.25"></div>
+    <label class="check"><input id="autoDrive" type="checkbox" checked><span>Drive automatically</span></label>
+    <div class="field position-field"><label id="positionLabel" for="position">Magnet position <output id="positionValue">-2.20 m</output></label><input id="position" type="range" min="-2.7" max="2.7" step="0.05" value="-2.2"><p id="positionHint" class="hint">Drag the magnet or use this slider to take over by hand.</p></div>
+    <label class="check"><input id="closed" type="checkbox" checked><span>Close the circuit</span><span id="switchStatus" class="pill">CLOSED</span></label>
+    <button id="flipButton" class="secondary wide">Flip north / south poles</button>
+    <label class="check"><input id="fieldLines" type="checkbox" checked><span>Show magnetic field lines</span></label>
+    <button id="restartButton" class="quiet wide">Restart this experiment</button>
+    <p class="hint">Changing the coil, field, load, poles or circuit starts a fresh measurement window. Winding drawing and field lines are schematic.</p>
+  </aside>
+
+  <aside id="readingsPanel" class="panel readings glass" aria-label="Electrical measurements">
+    <div class="panel-heading"><span class="eyebrow">FOLLOW THE ENERGY</span><button class="quiet panel-close" data-close aria-label="Close measurements">Close</button></div>
+    <div class="voltage"><span>INDUCED VOLTAGE / EMF</span><strong id="voltage">0.00 <small>V</small></strong><p id="direction">Move the magnet to induce a current.</p></div>
+    <div class="reading-grid"><div><span>Conventional current</span><strong id="current">0.000 A</strong></div><div><span>Flux linkage N&Phi;</span><strong id="flux">0.000 Wb</strong></div></div>
+    <div class="trace-heading"><span class="eyebrow">CURRENT / LAST 4 s</span><span id="traceScale">&plusmn;1 A</span></div>
+    <canvas id="trace" role="img" aria-label="Conventional current versus the last four simulated seconds"></canvas>
+    <div class="power-row"><span>Delivered power <small>2 s average</small></span><strong id="power">0.00 W</strong></div>
+    <div id="loadMeter" class="load-meter" role="meter" aria-label="Load power relative to rated power" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="powerFill"></div></div>
+    <p id="loadNote" class="hint">6 W lamp / 24 ohm ideal load.</p>
+    <div id="hydroReadings" hidden><dl class="energy"><div><dt>Water flow</dt><dd id="waterFlow">0.00 L/s</dd></div><div><dt>Water input &rho;gQH</dt><dd id="waterPower">0.00 W</dd></div><div><dt>Water &rarr; shaft</dt><dd id="shaftPower">0.00 W</dd></div><div><dt>Stored rotor energy</dt><dd id="rotorEnergy">0.00 J</dd></div></dl><p class="hint">6 m fixed head. Water spins the turbine and the same shaft turns the magnet. Stored rotation can keep generating briefly after the gates close.</p></div>
+    <dl class="energy"><div><dt id="inputPowerLabel">Mechanical input</dt><dd id="inputPower">0.00 W</dd></div><div><dt>Load power (instant)</dt><dd id="instantPower">0.00 W</dd></div><div><dt>Copper heating</dt><dd id="loss">0.00 W</dd></div><div><dt id="reactionLabel">Lenz reaction force</dt><dd id="reaction">0.00 N</dd></div></dl>
+    <div class="law"><strong>E = &minus;d(N&Phi;) / dt</strong><p>A changing flux makes voltage. A closed circuit lets current flow. Lenz's law opposes the change.</p></div>
+    <p id="modelNote" class="model-note">Ideal resistive circuit; coil inductance omitted. Motion is externally driven and requires mechanical work. This is a virtual lab, not a construction guide.</p>
+  </aside>
+  <div class="camera-tools glass" role="group" aria-label="Camera views"><button id="overviewView" class="selected" aria-pressed="true">Overview</button><button id="damView" aria-pressed="false" hidden>Hydro dam</button><button id="coilView" aria-pressed="false">Inside coil</button><button id="loadView" aria-pressed="false">The load</button></div>
+  <footer class="transport glass">
+    <div class="transport-heading"><span id="driveCaption" class="eyebrow">YOUR HAND IS THE ENGINE</span><span id="motionState">Moving magnet</span></div>
+    <div class="tool-row"><button id="driveTool" class="selected" aria-pressed="true">Move magnet</button><button id="orbitTool" aria-pressed="false">Orbit view</button><button id="stopButton">Stop drive</button></div>
+    <p id="toolHint">Drag left or right along the rail. Use Orbit view to look around.</p>
+    <div class="playback-row"><button id="playButton" class="play-button" aria-label="Pause simulation" aria-pressed="true">Pause</button><label for="speed">Time <select id="speed"><option value="0.25">0.25&times;</option><option value="0.5">0.5&times;</option><option value="1" selected>1&times;</option><option value="2">2&times;</option></select></label><span class="clock"><span id="clock">0.0</span> s</span></div>
+  </footer>
+  <nav class="mobile-nav" aria-label="Lab panels"><button id="mobileControls" aria-expanded="false" aria-controls="controlsPanel">Experiments &amp; controls</button><button id="mobileReadings" aria-expanded="false" aria-controls="readingsPanel">Live measurements</button></nav>
+  <section id="helpPanel" class="help glass" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <button id="closeHelp" class="quiet close-help" aria-label="Close explanation">Close</button><span class="eyebrow">MAGNETISM INTO ELECTRICITY</span><h2 id="helpTitle">A magnet is not a battery.</h2>
+    <ol><li><b>Change the flux.</b> Move the magnet into and out of the coil. A stationary magnet can have a strong field but produces no induction voltage.</li><li><b>Reverse the change.</b> Reverse the motion or flip the poles: current changes sign. The needle and moving dots show conventional current, not electron motion.</li><li><b>Close the loop.</b> An open circuit can have voltage across its terminals, but no current flows and no load receives power.</li><li><b>Add windings.</b> More turns increase voltage for the same motion, but the longer wire also adds resistance.</li><li><b>Keep turning.</b> A spinning magnet changes the flux cyclically, producing alternating current. Power stays non-negative even as current reverses.</li><li><b>Power the town.</b> In the challenge, deliver at least 12 W averaged over two seconds, continuously for three seconds. Adjust turns, strength and RPM.</li></ol>
+    <p>Field arrows outside the magnet point from N to S. The coil's separate arrow shows the induced field, with positive current defined by the right-hand rule about +x. The Lenz reaction opposes your motion; a virtual drive maintains the selected motion by supplying the displayed mechanical power.</p>
+    <p><b>Hydro mode:</b> choose experiment 08. Open the gates to release water through the turbine. Its shaft drives the magnet; closing the gates stops water input, then rotor inertia runs down. The load also brakes the rotor: opening the electrical circuit removes that braking, not the water flow. Gate opening controls flow, not a prescribed RPM. The fixed-head reservoir, water jet and 1:1 shaft coupling are simplified; the turbine uses at most 70% of the water's available power. Surplus energy leaves with the water or is lost to friction.</p>
+    <p>The coil has model radius 0.45 m. Magnetic flux uses an approximate axial falloff and a cosine of rotor angle. This is not a full electromagnetic field solver: inductance, eddy currents, saturation and temperature changes are omitted. Mechanical friction is included in hydro mode only. Lamp/town brightness is smoothed and capped; loads are ideal resistors, not realistic hot filaments or household networks.</p>
+    <p>Drag on the bench in Move magnet / Turn crank mode. Use the position slider for keyboard control, or the gate slider in hydro mode. In Orbit view, drag to rotate, scroll or pinch to zoom. Space pauses outside form controls. A paused scene freezes an instant; Stop drive stops the original machines immediately, whereas Close gates lets the hydro rotor coast. Hidden tabs pause.</p>
+  </section>
+  <div id="notice" class="notice glass" role="status" hidden></div>
+  <div id="fatal" class="fatal glass" role="alert" hidden></div>
+</main>
+<script type="module" src="./lab.js"></script>
+</body>
+</html>

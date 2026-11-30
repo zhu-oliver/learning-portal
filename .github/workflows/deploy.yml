@@ -28,6 +28,7 @@ jobs:
       - run: npm run lint
       - run: npm test -- --maxWorkers=2 --testTimeout=15000
       - run: node --test src/games/bridge-builder/levels.test.mjs src/games/circuit-city/engine.test.mjs
+      - run: npm run test:experiments
       - run: npm run build
       - name: Assemble standalone application
         run: |
@@ -35,6 +36,18 @@ jobs:
           cp -r .next/static .next/standalone/.next/static
           for file in server.js node_modules/mssql/package.json \
             public/games/account-progress.js \
+            public/science-experiments/fizeau/index.html \
+            public/science-experiments/fizeau/lab.css public/science-experiments/fizeau/lab.js \
+            public/science-experiments/fizeau/physics.mjs \
+            public/science-experiments/wave-pool/index.html \
+            public/science-experiments/wave-pool/pool.css public/science-experiments/wave-pool/pool.js \
+            public/science-experiments/wave-pool/waves.mjs \
+            public/science-experiments/magnet-generator/index.html \
+            public/science-experiments/magnet-generator/lab.css public/science-experiments/magnet-generator/lab.js \
+            public/science-experiments/magnet-generator/induction.mjs public/science-experiments/magnet-generator/hydro.mjs \
+            public/science-experiments/gravity-playground/index.html \
+            public/science-experiments/gravity-playground/playground.css public/science-experiments/gravity-playground/playground.js \
+            public/science-experiments/gravity-playground/gravity.mjs \
             src/games/math-army/index.html src/games/math-kart/index.html \
             src/games/spelling-snake/index.html src/games/code-commander/index.html \
             src/games/ecosystem-island/index.html src/games/fraction-factory/index.html \

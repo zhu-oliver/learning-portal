@@ -37,6 +37,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <br /><Link className="text-link" href="/try/spelling">Try the Spelling Bee <ArrowRight size={16} /></Link>
           <br /><Link className="text-link" href="/try/french">Say bonjour — try French <ArrowRight size={16} /></Link>
           <br /><Link className="text-link" href="/games">Play games without signing in <ArrowRight size={16} /></Link>
+          <br /><Link className="text-link" href="/science/experiments">Explore science experiments without signing in <ArrowRight size={16} /></Link>
         </div>
         <div className="hero-art" aria-label="A colorful collection of learning subjects">
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
@@ -56,6 +57,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <span className="subject-icon"><SubjectIcon theme={subject.theme} /></span>
             <h3>{subject.title}</h3><p>{subject.description}</p>
             <span className="subject-tagline">{subject.tagline}</span>
+            {subject.slug === "science" && <Link className="card-action" href="/science/experiments">Science Experiments <ArrowRight size={19} /></Link>}
           </div>,
         )}</div>
       </section>

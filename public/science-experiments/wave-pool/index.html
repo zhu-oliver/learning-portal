@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07151e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16q7-15 14 0t14 0M2 24q7-15 14 0t14 0' fill='none' stroke='%2379eddf' stroke-width='3'/%3E%3C/svg%3E">
+  <title>Physics Lab | Wave Pool</title>
+  <link rel="stylesheet" href="./pool.css">
+</head>
+<body>
+<main id="lab" aria-label="Interactive three-dimensional wave laboratory">
+  <canvas id="scene" aria-label="3D ripple tank. Use the interaction tools to position sources, move the probe or drop ripples. Orbit by dragging in Orbit mode."></canvas>
+  <header class="topbar">
+    <a class="brand" href="/science/experiments" target="_top" aria-label="All science experiments"><span class="brand-mark" aria-hidden="true">&#8779;</span><span>PHYSICS<span class="brand-sub">THE EXPERIMENT LAB</span></span></a>
+    <div class="title"><span class="eyebrow">EXPERIMENT 002 / WAVES</span><h1>The Wave Pool</h1></div>
+    <div class="top-actions"><button id="helpButton" class="quiet" aria-expanded="false" aria-controls="helpPanel">How it works</button><button id="fullscreenButton" class="icon" aria-label="Toggle fullscreen">&#x26F6;</button></div>
+  </header>
+
+  <section class="mission glass" aria-label="Current experiment">
+    <div class="mission-top"><span id="experimentTag" class="eyebrow">01 / MAKE SOME WAVES</span><span id="missionBadge" class="badge">EXPLORE</span></div>
+    <h2 id="missionTitle">One source. Endless ripples.</h2>
+    <p id="missionText">Watch circular wavefronts spread. Increase frequency: what happens to their spacing?</p>
+    <div id="challengeProgress" class="challenge-progress" role="progressbar" aria-label="Quiet spot hold progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div id="challengeFill"></div></div>
+    <p id="challengeStatus" class="challenge-status" role="status" hidden></p>
+  </section>
+
+  <aside id="controlsPanel" class="panel controls glass" aria-label="Wave controls">
+    <div class="panel-heading"><span class="eyebrow">YOUR APPARATUS</span><button class="panel-close quiet" data-close aria-label="Close controls">Close</button></div>
+    <label class="field-label" for="experimentSelect">Choose an experiment</label>
+    <select id="experimentSelect">
+      <option value="ripples">01 / Ripples &amp; wavelength</option>
+      <option value="interference">02 / Two-source interference</option>
+      <option value="reflection">03 / A reflecting wall</option>
+      <option value="single">04 / Through a single slit</option>
+      <option value="double">05 / The double-slit pattern</option>
+      <option value="quiet">06 / The quiet-spot challenge</option>
+      <option value="playground">07 / Free playground</option>
+    </select>
+    <div class="field">
+      <label for="frequency">Frequency <output id="frequencyValue">1.10 Hz</output></label>
+      <input id="frequency" type="range" min="0.4" max="2" step="0.05" value="1.1">
+      <div class="range-labels"><span>slow pulses</span><span>fast pulses</span></div>
+    </div>
+    <div class="field">
+      <label for="amplitude">Source amplitude <output id="amplitudeValue">0.35 m</output></label>
+      <input id="amplitude" type="range" min="0.1" max="0.6" step="0.05" value="0.35">
+      <div class="range-labels"><span>gentle</span><span>energetic</span></div>
+    </div>
+    <label class="check source-toggle"><input id="sourceBEnabled" type="checkbox"><span>Enable source <b class="orange">B</b></span></label>
+    <div id="phaseField" class="field" hidden>
+      <label for="phase">B phase offset <output id="phaseValue">0&#176;</output></label>
+      <input id="phase" type="range" min="0" max="360" step="5" value="0">
+      <div class="range-labels"><span>together</span><button id="oppositeButton" class="text-button">180&#176; / opposite</button><span>together</span></div>
+    </div>
+    <div class="barrier-field">
+      <label class="field-label" for="barrier">Barrier layout</label>
+      <select id="barrier"><option value="none">Open water</option><option value="solid">Solid reflecting wall</option><option value="single">Single slit</option><option value="double">Double slit</option></select>
+      <div id="slitField" class="field" hidden>
+        <label for="slitWidth">Slit width <output id="slitWidthValue">1.20 m</output></label>
+        <input id="slitWidth" type="range" min="0.4" max="2.8" step="0.2" value="1.2">
+      </div>
+    </div>
+    <label class="check"><input id="showGrid" type="checkbox"><span>Show the wave mesh</span></label>
+    <button id="restartButton" class="secondary wide">Restart this experiment</button>
+    <p class="panel-note">Outer edges absorb waves. Interior barriers reflect them. Slits really diffract the simulated waves.</p>
+  </aside>
+
+  <aside id="readingsPanel" class="panel readings glass" aria-label="Live wave measurements">
+    <div class="panel-heading"><span class="eyebrow">THE WATER TELLS A STORY</span><button class="panel-close quiet" data-close aria-label="Close readings">Close</button></div>
+    <div class="wavelength"><span>WAVELENGTH</span><strong id="wavelength">2.55 <small>m</small></strong><p>&lambda; = v / f <span id="waveEquation">= 2.8 / 1.10</span></p></div>
+    <div class="mini-readings"><div><span>Wave speed</span><strong>2.8 m/s</strong></div><div><span>Period</span><strong id="period">0.91 s</strong></div></div>
+    <div class="probe-heading"><span class="eyebrow">FLOATING PROBE</span><span id="probePosition">x 5.0 / z 0.0 m</span></div>
+    <canvas id="trace" role="img" aria-label="Recent water displacement at the probe over two simulated seconds"></canvas>
+    <div class="probe-stats"><span>RMS displacement</span><strong id="probeRms">0.000 m</strong></div>
+    <div class="probe-stats"><span>Path difference |rA &minus; rB|</span><strong id="pathDifference">&mdash;</strong></div>
+    <p id="probeHint" class="panel-note">Move the probe to compare the motion at different points in the water.</p>
+    <div class="legend"><span><i class="crest"></i> crest</span><span><i class="trough"></i> trough</span><span><i class="flat"></i> still water</span></div>
+    <p class="model-note">Ideal, non-dispersive waves. Height exaggerated 2&times;; colours emphasize small ripples.</p>
+  </aside>
+
+  <div class="camera-tools glass" role="group" aria-label="Camera views"><button id="angledView" class="selected" aria-pressed="true">Perspective</button><button id="topView" aria-pressed="false">Top down</button></div>
+
+  <footer class="transport glass">
+    <div class="toolbar-heading"><span class="eyebrow">REACH INTO THE POOL</span><span id="toolHint">Drag to orbit. Scroll or pinch to zoom.</span></div>
+    <div class="tool-row" role="group" aria-label="Pool interaction tools">
+      <button data-tool="orbit" class="selected" aria-pressed="true">Orbit</button>
+      <button data-tool="a" aria-pressed="false"><i class="dot teal"></i> Move A</button>
+      <button data-tool="b" aria-pressed="false" disabled><i class="dot orange-bg"></i> Move B</button>
+      <button data-tool="probe" aria-pressed="false">Probe</button>
+      <button data-tool="ripple" aria-pressed="false">Drop ripple</button>
+    </div>
+    <div class="playback-row">
+      <button id="playButton" class="play-button" aria-label="Pause simulation" aria-pressed="true">Pause</button>
+      <button id="clearButton" class="quiet">Clear waves</button>
+      <label class="speed-label" for="speed">Speed <select id="speed"><option value="0.25">0.25&times;</option><option value="0.5">0.5&times;</option><option value="1" selected>1&times;</option><option value="2">2&times;</option></select></label>
+      <span class="clock"><span id="clock">0.0</span> s</span>
+    </div>
+  </footer>
+  <nav class="mobile-nav" aria-label="Lab panels"><button id="mobileControls" aria-expanded="false" aria-controls="controlsPanel">Experiments &amp; controls</button><button id="mobileReadings" aria-expanded="false" aria-controls="readingsPanel">Live measurements</button></nav>
+  <section id="helpPanel" class="help glass" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <button id="closeHelp" class="quiet close-help" aria-label="Close explanation">Close</button><span class="eyebrow">INVISIBLE IDEAS, VISIBLE WAVES</span>
+    <h2 id="helpTitle">A playground for superposition.</h2>
+    <ol><li><b>Make waves.</b> A source moves up and down. Its disturbance spreads through the water.</li><li><b>Change the spacing.</b> Wave speed stays at 2.8 m/s. Higher frequency means a shorter wavelength: &lambda; = v / f.</li><li><b>Let waves meet.</b> Crests add to crests. A crest and a trough can cancel. The water moves up and down; the pattern carries energy outward.</li><li><b>Make an opening.</b> Waves reflect from the solid barrier and spread out after passing a slit. Compare slit width to wavelength.</li><li><b>Find a quiet spot.</b> Two equally distant sources in opposite phase cancel at the central target while nearby water keeps moving.</li></ol>
+    <p>Choose an interaction tool, then click or drag on the water. In Orbit mode drag the scene; scroll or pinch to zoom. Space pauses when you are not using a form control. The quiet-spot challenge fixes source and probe positions so you can focus on phase.</p>
+    <p>This solves a damped two-dimensional wave equation on a grid, with reflecting interior walls and absorbing outer edges. It is an ideal ripple-tank model, not a full fluid simulation. Displayed distances are model metres.</p>
+  </section>
+  <div id="notice" class="notice glass" role="status" hidden></div>
+  <div id="fatal" class="fatal glass" role="alert" hidden></div>
+</main>
+<script type="module" src="./pool.js"></script>
+</body>
+</html>

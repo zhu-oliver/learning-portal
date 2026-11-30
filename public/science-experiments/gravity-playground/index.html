@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080f21">
+  <title>Physics Lab | Gravity Playground</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ffd296'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='5' fill='none' stroke='%238fcde8' stroke-width='2' transform='rotate(-30 16 16)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./playground.css">
+</head>
+<body>
+<main id="lab" aria-label="Interactive three-dimensional gravity playground">
+  <canvas id="scene" aria-label="3D orbital space. Select a body, aim and drag to launch a new one, or orbit the camera. All actions also have buttons and sliders."></canvas>
+  <header class="topbar">
+    <a class="brand" href="/science/experiments" target="_top" aria-label="All science experiments"><span class="brand-mark" aria-hidden="true">&#x25CE;</span><span>PHYSICS<small>THE EXPERIMENT LAB</small></span></a>
+    <div class="title"><span class="eyebrow">EXPERIMENT 004 / CELESTIAL MECHANICS</span><h1>Gravity Playground</h1></div>
+    <div class="top-actions"><button id="helpButton" class="quiet" aria-expanded="false" aria-controls="helpPanel">How it works</button><button id="fullscreenButton" class="quiet" aria-label="Toggle fullscreen">&#x26F6;</button></div>
+  </header>
+  <section class="mission glass" aria-label="Current experiment"><span id="experimentTag" class="eyebrow"></span><h2 id="missionTitle"></h2><p id="missionText"></p></section>
+  <aside id="controlsPanel" class="panel controls glass" aria-label="Experiments and launch controls">
+    <div class="panel-heading"><span class="eyebrow">MAKE A LITTLE UNIVERSE</span><button class="panel-close quiet" data-close>Close</button></div>
+    <label class="field-label" for="experimentSelect">Choose an experiment</label>
+    <select id="experimentSelect" class="wide">
+      <option value="orbit">01 / Orbit school</option><option value="ellipse">02 / Elliptical orbits</option><option value="escape">03 / Escape velocity</option><option value="binary">04 / Binary stars</option><option value="three">05 / Three-body dance</option><option value="assist">06 / Gravity assist</option><option value="free">07 / Free playground</option>
+    </select>
+    <div class="section-title">LAUNCH SOMETHING NEW</div>
+    <label class="field-label" for="bodyType">New body</label><select id="bodyType" class="wide"><option value="rocky">Rocky planet / about 1 Earth mass</option><option value="giant">Gas giant / 0.001 solar masses</option><option value="dwarf">Dwarf star / 0.15 solar masses</option><option value="star">Star / 1 solar mass</option></select>
+    <p id="newMass" class="hint"></p>
+    <div class="field"><label for="distance">Launch distance <output id="distanceValue"></output></label><input id="distance" type="range" min="0.4" max="4" step="0.1" value="1.6"></div>
+    <div class="field"><label for="launchSpeed">Launch speed <output id="launchSpeedValue"></output></label><input id="launchSpeed" type="range" min="0" max="2" step="0.05" value="1"><div class="range-labels"><span>drop</span><span>circular 1&times;</span><span>escape &asymp;1.41&times;</span></div></div>
+    <div class="field"><label for="heading">Direction in XZ plane <output id="headingValue"></output></label><input id="heading" type="range" min="0" max="360" step="5" value="90"><div class="range-labels"><span>0&deg; = +X</span><span>90&deg; = +Z</span></div></div>
+    <div class="field"><label for="tilt">Launch tilt <output id="tiltValue"></output></label><input id="tilt" type="range" min="-60" max="60" step="5" value="0"><div class="range-labels"><span>below the plane</span><span>above the plane</span></div></div>
+    <button id="launchButton" class="wide primary">Launch body</button>
+    <p id="launchHint" class="hint">Use the settings or choose Aim a launch and drag an arrow in space. Aiming pauses the universe.</p>
+    <div class="field"><label for="gravity">Gravity multiplier <output id="gravityValue">1.00&times;</output></label><input id="gravity" type="range" min="0.25" max="2" step="0.25" value="1"><p class="hint">An experimental multiplier, not a change to the real gravitational constant.</p></div>
+    <div class="checks"><label><input id="trails" type="checkbox" checked> Orbital trails</label><label><input id="labels" type="checkbox" checked> Body labels</label><label><input id="vectors" type="checkbox"> Velocity arrows</label><label><input id="grid" type="checkbox" checked> Reference plane</label></div>
+    <div class="button-pair"><button id="clearTrails" class="quiet">Clear trails</button><button id="restartButton" class="quiet">Restart experiment</button></div>
+    <p class="model-note">Masses in solar masses, distances in AU, time in years. Displayed bodies and their contact radii are enlarged for play.</p>
+  </aside>
+  <aside id="readingsPanel" class="panel readings glass" aria-label="Body and conservation measurements">
+    <div class="panel-heading"><span class="eyebrow">FOLLOW THE FALL</span><button class="panel-close quiet" data-close>Close</button></div>
+    <label class="field-label" for="selectedBody">Selected body</label><select id="selectedBody" class="wide"></select>
+    <div class="speed"><span>SPEED / CENTRE-OF-MASS FRAME</span><strong id="speedValue">0.00 <small>km/s</small></strong><p id="orbitState"></p></div>
+    <div class="reading-grid"><div><span>Mass</span><strong id="massValue"></strong></div><div><span>Distance to partner</span><strong id="radiusValue"></strong></div></div>
+    <p id="partnerName" class="hint"></p>
+    <dl class="energy"><div><dt>Relative speed</dt><dd id="relativeSpeed"></dd></div><div><dt>Circular-speed guide</dt><dd id="circularSpeed"></dd></div><div><dt>Escape-speed guide</dt><dd id="escapeSpeed"></dd></div></dl>
+    <div class="button-pair"><button id="circularizeButton">Circularize</button><button id="escapeButton">Escape burn</button></div>
+    <button id="removeButton" class="quiet wide">Remove selected body</button>
+    <p class="hint">Burns change the selected body's velocity. Guides assume an isolated pair; other bodies can change the outcome.</p>
+    <div class="section-title">CONSERVATION WATCH</div>
+    <dl class="energy"><div><dt>Bodies</dt><dd id="bodyCount"></dd></div><div><dt>Total mass</dt><dd id="totalMass"></dd></div><div><dt>Mechanical energy</dt><dd id="energyValue"></dd></div><div><dt>Energy drift*</dt><dd id="energyDrift"></dd></div><div><dt>Angular momentum |L|</dt><dd id="angularMomentum"></dd></div><div><dt>Contact merges</dt><dd id="mergeCount">0</dd></div></dl>
+    <p class="hint">*Change divided by initial K + |U|. Adding/removing bodies, burns, gravity changes and inelastic merges start a new comparison. Merges conserve mass and momentum, not mechanical energy.</p>
+    <div class="law"><strong>F = Gm&#8321;m&#8322; / r&sup2;</strong><p>Every body attracts every other, in three dimensions. The cross marks the shared centre of mass. No star is pinned in place.</p></div>
+    <p class="model-note">G = 4&pi;&sup2; AU&sup3;/(solar mass &middot; yr&sup2;), with 0.015 AU force softening. Newtonian point masses outside enlarged contact spheres; no relativity or tides. Energy: solar mass &middot; AU&sup2;/yr&sup2;. L: solar mass &middot; AU&sup2;/yr.</p>
+  </aside>
+  <div class="camera-tools glass" role="group" aria-label="Camera views"><button id="perspectiveView" class="selected" aria-pressed="true">Perspective</button><button id="topView" aria-pressed="false">Top down</button><button id="followView" aria-pressed="false">Follow selected</button><button id="fitView">Fit system</button></div>
+  <footer class="transport glass">
+    <div class="transport-heading"><span class="eyebrow">A UNIVERSE YOU CAN TOUCH</span><span id="status">Two bodies. One shared fall.</span></div>
+    <div class="tool-row"><button id="selectTool" class="selected" aria-pressed="true">Select body</button><button id="launchTool" aria-pressed="false">Aim a launch</button><button id="orbitTool" aria-pressed="false">Orbit view</button></div>
+    <p id="toolHint">Click a body to inspect it. Use Orbit view to rotate, or scroll/pinch to zoom.</p>
+    <div class="playback-row"><button id="playButton" class="primary" aria-label="Pause simulation" aria-pressed="true">Pause</button><label for="speed">Time <select id="speed"><option value="0.25">0.25&times;</option><option value="0.5">0.5&times;</option><option value="1" selected>1&times;</option><option value="2">2&times;</option><option value="4">4&times;</option></select></label><span><span id="clock">0.00</span> yr</span></div>
+  </footer>
+  <nav class="mobile-nav" aria-label="Lab panels"><button id="mobileControls" aria-expanded="false" aria-controls="controlsPanel">Experiments &amp; launches</button><button id="mobileReadings" aria-expanded="false" aria-controls="readingsPanel">Bodies &amp; measurements</button></nav>
+  <section id="helpPanel" class="help glass" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <button id="closeHelp" class="quiet close-help">Close</button><span class="eyebrow">FALLING THROUGH SPACE</span><h2 id="helpTitle">An orbit is a continuous fall.</h2>
+    <ol><li><b>Explore a starting point.</b> Try circular and elliptical orbits, an escape, binary stars, the three-body dance, or a gravity assist.</li><li><b>Launch a visitor.</b> Set body type, distance, speed, direction and tilt, then Launch body. Or choose Aim a launch: press in space and drag a velocity arrow. A tap just sets a launch position. The dashed ghost shows a 0.6-year numerical forecast; red warns of predicted contact.</li><li><b>Aim without rushing.</b> Aiming pauses the universe. A successful launch restores its previous running/paused state. At most 16 bodies; remove one to make room.</li><li><b>Read the motion.</b> Select a body in space or from the picker. Circularize and Escape burn apply external velocity changes. The guide uses the selected body and its most massive partner, not a full many-body orbital classification.</li><li><b>Move around.</b> Orbit view rotates the camera. Scroll/pinch to zoom. Top down shows the reference plane, Follow selected tracks a traveller, and Fit system includes distant bodies. Space pauses outside form controls.</li></ol>
+    <p>One real second at 1&times; advances 0.18 simulated years. All gravity, trails, forecasts and readouts use the same physical units. Hidden tabs pause. Reduced-motion users start paused. A bounded simulation budget slows simulated time on overloaded devices rather than increasing the numerical step.</p>
+    <p>Newtonian gravity is integrated in 3D with velocity Verlet. Forces are softened at 0.015 AU, and collision/display radii are deliberately enlarged. Colliding bodies merge inelastically, conserving mass and linear momentum. Mechanical energy is not conserved during a merge; heat and internal binding energy are not simulated. Surface spin and glow are decorative. No relativity, tides or accounts/progress storage are included.</p>
+  </section>
+  <div id="notice" class="notice glass" role="status" hidden></div><div id="fatal" class="fatal glass" role="alert" hidden></div>
+</main>
+<script type="module" src="./playground.js"></script>
+</body>
+</html>

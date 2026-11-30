@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/session";
 import { SubjectIcon } from "@/components/subject-icon";
 import { grades, getGradeCourses } from "@/modules/curriculum";
 import { FrenchPrograms } from "@/components/french-programs";
+import { ScienceExperimentCards } from "@/components/science-experiment-cards";
 
 export default async function SubjectPage({ params, searchParams }: { params: Promise<{ subject: string }>; searchParams?: Promise<{ program?: string }> }) {
   await requireUser();
@@ -51,6 +52,12 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
       <Link className="button primary" href="/learn/math/code-commander">Play Code Commander <ArrowRight size={18} /></Link>
       <p>Fraction Factory: slice and pack food for hungry robots. Explore equivalent fractions, comparisons, addition, mixed numbers, decimals, and percentages across 12 levels.</p>
       <Link className="button primary" href="/learn/math/fraction-factory">Play Fraction Factory <ArrowRight size={18} /></Link>
+    </section>}
+    {subject.slug === "science" && <section className="lesson-final-quiz" aria-labelledby="science-experiments-heading">
+      <h2 id="science-experiments-heading">Science Experiments</h2>
+      <p>Explore four interactive 3D physics labs, separate from games and grade lessons. These experiments also work without signing in.</p>
+      <ScienceExperimentCards />
+      <Link className="button secondary" href="/science/experiments">All science experiments <ArrowRight size={18} /></Link>
     </section>}
     {subject.slug === "science" && <section className="lesson-final-quiz">
       <h2>Science games</h2>

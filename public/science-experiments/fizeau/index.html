@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b151e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23ffcb77' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffcb77'/%3E%3C/svg%3E">
+  <title>Physics Lab | Chasing light</title>
+  <link rel="stylesheet" href="./lab.css">
+</head>
+<body>
+<main id="lab" aria-label="Interactive 3D physics laboratory">
+  <canvas id="scene" aria-label="Three-dimensional Fizeau light experiment. Drag to orbit and scroll to zoom."></canvas>
+  <div id="worldLabels" aria-hidden="true">
+    <span id="sourceLabel" class="world-label"><i class="gold-dot"></i> LIGHT SOURCE</span>
+    <span id="wheelLabel" class="world-label"><i class="gold-dot"></i> TOOTHED WHEEL</span>
+    <span id="mirrorLabel" class="world-label"><i class="cyan-dot"></i> DISTANT MIRROR</span>
+    <span id="receiverLabel" class="world-label"><i class="cyan-dot"></i> DETECTOR</span>
+    <span id="distanceLabel" class="distance-label"></span>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="/science/experiments" target="_top" aria-label="All science experiments" style="color:inherit;text-decoration:none"><span class="brand-icon" aria-hidden="true">&#9678;</span><div>PHYSICS<span>THE EXPERIMENT LAB</span></div></a>
+    <div class="experiment-name"><span class="eyebrow">EXPERIMENT 001 / OPTICS</span><h1>Chasing light<span>Fizeau's toothed wheel</span></h1></div>
+    <div class="top-actions">
+      <button id="helpButton" class="quiet" aria-expanded="false" aria-controls="helpPanel">How it works</button>
+      <button id="fullscreenButton" class="icon-button" aria-label="Toggle fullscreen" title="Fullscreen">&#x26F6;</button>
+    </div>
+  </header>
+
+  <aside class="panel controls" id="controlsPanel" aria-label="Experiment controls">
+    <div class="section-heading"><span class="section-number">01</span><h2>Set up your experiment</h2></div>
+    <p class="muted intro">Change the apparatus. Watch what returns.</p>
+    <div class="field">
+      <label for="teethNumber">Wheel teeth <span>N</span></label>
+      <div class="input-line"><input id="teethNumber" type="number" min="8" max="1440" step="1" value="720"><span>teeth</span></div>
+      <input id="teethRange" aria-label="Wheel teeth slider" type="range" min="8" max="1440" step="1" value="720">
+      <div class="range-ends"><span>8</span><span>1,440</span></div>
+      <p class="field-note">Equal numbers of teeth and gaps; equal widths.</p>
+    </div>
+    <div class="field">
+      <label for="distanceNumber">Mirror distance <span>L</span></label>
+      <div class="input-line"><input id="distanceNumber" type="number" min="100" max="30000" step="1" value="8633"><span>metres</span></div>
+      <input id="distanceRange" aria-label="Mirror distance slider" type="range" min="100" max="30000" step="1" value="8633">
+      <div class="range-ends"><span>100 m</span><span>30 km</span></div>
+      <p class="field-note">One way, measured from wheel to mirror.</p>
+    </div>
+    <div class="field rpm-field">
+      <label for="rpmNumber">Wheel speed <span>R</span></label>
+      <div class="input-line"><input id="rpmNumber" type="number" min="0" max="100000000" step="0.001" value="400"><span>RPM</span></div>
+      <input id="rpmRange" aria-label="Wheel speed slider" type="range" min="0" max="2400" step="0.001" value="400">
+      <div class="range-ends"><span>Stopped</span><span id="rpmMaxLabel">2,400 RPM</span></div>
+      <div class="fine-tune"><button id="rpmDown" class="quiet" aria-label="Decrease wheel speed by 0.1 RPM">- 0.1</button><span id="frequency">6.667 rev/s</span><button id="rpmUp" class="quiet" aria-label="Increase wheel speed by 0.1 RPM">+ 0.1</button></div>
+    </div>
+    <div class="preset-row"><button id="restButton" class="quiet">At rest</button><button id="historicalButton" class="quiet">1849 setup</button><button id="resetButton" class="quiet">Reset</button></div>
+    <p id="inputError" class="input-error" role="alert" hidden></p>
+    <button id="guideButton" class="outlined">Guide me to the first dark point <span aria-hidden="true">&#8594;</span></button>
+    <p class="field-note">Assisted mode uses the known reference speed.</p>
+  </aside>
+
+  <div class="view-tools" aria-label="Camera views">
+    <button class="view-button selected" data-view="overview" aria-pressed="true">Apparatus</button>
+    <button class="view-button" data-view="wheel" aria-pressed="false">Inspect wheel</button>
+    <button class="view-button" data-view="beam" aria-pressed="false">Along the beam</button>
+  </div>
+
+  <aside class="panel results" id="resultsPanel" aria-label="Readings and calculations">
+    <div class="tabs" role="tablist" aria-label="Results panels"><button id="readingsTab" role="tab" aria-selected="true" aria-controls="readingsPanel">Readings</button><button id="notebookTab" role="tab" aria-selected="false" aria-controls="notebookPanel" tabindex="-1">Notebook <span id="recordCount">0</span></button></div>
+    <section id="readingsPanel" role="tabpanel" aria-labelledby="readingsTab">
+      <div class="detector-heading"><span class="eyebrow">RETURN-LIGHT DETECTOR</span><span id="lightState" class="tag">PARTIAL</span></div>
+      <div class="detector-row"><div id="detectorOrb"><div></div></div><div><strong id="brightness">44.7<span>%</span></strong><p>of maximum return</p></div></div>
+      <div class="meter" role="meter" id="brightnessMeter" aria-label="Return-light brightness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"><div id="brightnessFill"></div></div>
+      <canvas id="responseChart" aria-label="Predicted return brightness versus wheel RPM. Minima repeat at odd multiples of the first extinction speed." role="img"></canvas>
+      <p class="field-note chart-note">Ideal detector response <span class="chart-key">your RPM</span></p>
+      <div class="reading-grid"><div><span>Model round-trip time</span><strong id="roundTrip">57.59 us</strong></div><div><span>Wheel advances</span><strong id="pitchShift">0.276 pitches</strong></div></div>
+      <div class="calculation">
+        <div class="eyebrow">INFER THE SPEED OF LIGHT</div>
+        <label class="order-label" for="orderSelect">Dark point <select id="orderSelect"><option value="1">1st minimum</option><option value="2">2nd minimum</option><option value="3">3rd minimum</option></select></label>
+        <div id="formula" class="formula">c = N L R / 15</div>
+        <p id="substitution" class="substitution"></p>
+        <p id="timingStep" class="substitution timing-step"></p>
+        <div id="speedResult" class="speed-result"></div>
+        <p id="calculationNote" class="calculation-note"></p>
+      </div>
+      <button id="recordButton" class="primary">Record this measurement <span aria-hidden="true">+</span></button>
+      <p class="field-note">A valid measurement needs a matching dark point.</p>
+    </section>
+    <section id="notebookPanel" role="tabpanel" aria-labelledby="notebookTab" hidden>
+      <div class="section-heading"><span class="section-number">03</span><h2>Your observations</h2></div>
+      <p class="muted">Try different distances and tooth counts. Does the calculated speed stay the same?</p>
+      <ol id="observations"><li class="empty-note">No measurements yet.<br>Find a dark point, then record it.</li></ol>
+      <div class="reference"><span class="eyebrow">REFERENCE (IDEAL VACUUM)</span><strong>299,792,458 <small>m/s</small></strong><p>The simulator uses this value to move light. Measurements recover it by finding extinction. This is a model, not an independent measurement.</p></div>
+      <button id="clearNotebook" class="quiet">Clear notebook</button>
+      <p class="field-note">This notebook is temporary; closing or reloading clears it.</p>
+    </section>
+  </aside>
+
+  <section class="rim-panel glass" aria-label="Magnified wheel rim">
+    <div><span class="eyebrow">RIM CLOSE-UP</span><span class="muted">unwrapped &amp; magnified</span></div>
+    <canvas id="rimCanvas" role="img" aria-label="Magnified moving teeth and gaps at the beam. The vertical line marks the light path."></canvas>
+    <div class="rim-key"><span><i class="gold-dot"></i> tooth</span><span><i class="gap-dot"></i> gap</span><span id="gateStatus">GAP AT BEAM</span></div>
+  </section>
+
+  <footer class="transport glass">
+    <div class="transport-heading"><label class="light-mode" for="lightMode"><span>Light</span><select id="lightMode" aria-label="Light mode"><option value="packet">Packet replay</option><option value="continuous">Continuous beam</option></select></label><span id="packetState">Leaving the wheel</span></div>
+    <div class="transport-row">
+      <button id="playButton" class="play-button" aria-label="Pause animation" aria-pressed="true">&#10074;&#10074;</button>
+      <button id="replayButton" class="quiet replay" aria-label="Replay light packet">&#8634;</button>
+      <div class="timeline"><input id="timeRange" aria-label="Light round-trip timeline" type="range" min="0" max="1" step="0.001" value="0"><div><span>WHEEL</span><span>MIRROR</span><span>WHEEL</span></div></div>
+      <label class="replay-speed" for="replaySpeed"><span>Speed</span><select id="replaySpeed" aria-label="Replay speed">
+        <option value="0.25">0.25&times;</option><option value="0.5">0.5&times;</option><option value="1" selected>1&times;</option><option value="2">2&times;</option><option value="4">4&times;</option>
+      </select></label>
+      <label class="loop"><input id="loopCheckbox" type="checkbox" checked> Loop</label>
+    </div>
+    <p id="slowMotionNote" class="scale-note"></p>
+  </footer>
+
+  <nav class="mobile-nav" aria-label="Lab panels"><button id="mobileControls" aria-expanded="false" aria-controls="controlsPanel">Apparatus</button><button id="mobileReadings" aria-expanded="false" aria-controls="resultsPanel">Readings</button><button id="mobileClose" hidden>Back to lab</button></nav>
+  <div id="helpPanel" class="help-panel glass" hidden>
+    <button id="closeHelp" class="icon-button" aria-label="Close explanation">&#215;</button>
+    <span class="eyebrow">HOW DO YOU TIME SOMETHING SO FAST?</span>
+    <h2>Let a spinning wheel be your clock.</h2>
+    <ol><li><b>Send light through a gap.</b> It travels to a distant mirror and comes back along the same path.</li><li><b>Spin the wheel.</b> At the first dark point, the adjacent tooth replaces the gap just as the light returns.</li><li><b>Calculate the time.</b> A gap centre to the next tooth centre is 1/(2N) of a turn. At R RPM, that takes 30/(NR) seconds.</li><li><b>Divide distance by time.</b> The round trip is 2L, so c = 2L / [30/(NR)] = NLR/15.</li></ol>
+    <p>The second dark point is three half-pitches later, the third is five: divide NLR/15 by 3 or 5. Light reappears between dark points.</p>
+    <p class="muted">This ideal model uses equal teeth and gaps, geometric rays and vacuum light speed. It ignores air's refractive index, beam width, diffraction, light loss, and mechanical limits. The detector averages across a gap; the animated packet starts at its centre, so a partially lit detector can coexist with a blocked centre packet.</p>
+    <p class="muted">The distance from wheel to mirror is compressed visually. Both light and wheel use the same slowed clock. The rim close-up enlarges the actual tooth pitch. A beam splitter routes the returned light to a separate detector.</p>
+    <p class="muted">Fizeau used a 720-tooth wheel over 8,633 m in 1849. His reported 756 RPM gave about 313 million m/s; this ideal model darkens near 723.47 RPM instead. "1849 setup" enters his dimensions and reported RPM, not his measured result as ground truth.</p>
+    <a href="https://en.wikipedia.org/wiki/Fizeau%27s_measurement_of_the_speed_of_light_in_air" target="_blank" rel="noopener noreferrer">Historical background &#8599;</a>
+  </div>
+  <p id="notice" class="notice glass" role="status" aria-live="polite" hidden></p>
+  <div id="fatalError" class="fatal glass" role="alert" hidden></div>
+</main>
+<script type="module" src="./lab.js"></script>
+</body>
+</html>

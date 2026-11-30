@@ -6,6 +6,23 @@ A Next.js learning portal with **Ontario Grade 1–8 lessons** and all-grades pr
 
 The public **[Games directory](https://www.little-oak.ca/games)** lists all twelve games and can be used without signing in. Guest game progress exists only for the current play session and is not saved. Signing in saves milestones privately to the Google account.
 
+The separate **Science Experiments** area at `/science/experiments` offers four interactive 3D physics labs, linked from Science and the public homepage. The directory, individual experiment pages and lab assets are public: no account, database or prototype server is needed. Existing lessons and the Science subject page remain protected.
+
+## Science Experiments
+
+- **Fizeau's Speed of Light** (`/science/experiments/fizeau`): adjustable teeth, mirror distance and RPM, speed-of-light calculations, variable-speed replay, a transmission-sensitive detector and a continuous beam.
+- **Wave Pool** (`/science/experiments/wave-pool`): seven ripple-tank experiments, including interference, reflection, slits and a quiet-spot challenge.
+- **Magnet & Generator** (`/science/experiments/magnet-generator`): eight induction experiments, including a hydro dam whose gates drive the turbine and magnet, with coasting and electrical load feedback.
+- **Gravity Playground** (`/science/experiments/gravity-playground`): seven N-body experiments, 3D launches, orbits, escape, binary stars, gravity assists and contact merging.
+
+All four have restart/fullscreen controls, on-screen help, responsive interfaces and reduced-motion support. WebGL is required. State and observations are temporary even when signed in; there is no account-progress integration. These are simplified simulations, not real-world construction, electrical or laboratory instructions.
+
+The portal assets in `public/science-experiments/<slug>` were imported from `C:\games\physics-lab`, `C:\games\wave-pool`, `C:\games\magnet-generator-lab` and `C:\games\gravity-playground`, without changing those originals. They reuse the locally hosted Three.js 0.170.0 runtime and MIT license under `public/games/math-army/vendor`; there are no CDN dependencies. Portal changes are limited to that import URL, a startup-ready marker and links back to the public experiment directory. Future imports must preserve those changes. The iframe framing exception and CSP apply only to the four lab HTML documents; other pages retain frame denial.
+
+Run `npm run test:experiments` for the imported physics/replay regression suites, which exercise the actual public model files. CI runs them and checks that every lab HTML, stylesheet and module is included when copying `public` into the standalone deployment. No additional application service or SQL migration is required.
+
+## Portal features
+
 - Google login and sign-out using Auth.js (NextAuth v5 beta, pinned).
 - Server-side protection for the dashboard, subject pages, and lessons. The public Games directory and individual games can be played without signing in; guest progress is temporary and not saved.
 - Any **verified Google account** can sign in; there is no family allowlist.
