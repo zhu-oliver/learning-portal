@@ -80,6 +80,7 @@ const weakHw=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<
 const LOW=gfxMode==='low'||(gfxMode==='auto'&&weakHw);
 $('gfxBtn').querySelector('.gl').textContent=gfxMode[0].toUpperCase()+gfxMode.slice(1)+(gfxMode==='auto'?(LOW?' (Low)':' (High)'):'');$('gfxBtn').title='Graphics: '+gfxMode+(LOW?' (low detail)':' (high detail)');
 let muted=localStorage.getItem(LS+'Mute')==='1';function soundUI(){$('muteBtn').textContent=muted?'🔇':'🔊';$('muteBtn').setAttribute('aria-label','Game sound');$('muteBtn').setAttribute('aria-pressed',String(!muted));$('muteBtn').title=muted?'Sound off':'Sound on'}soundUI();
+window.gameMusic.useAudio(()=>!muted&&AC?.state==='running'?{context:AC,master}:null);
 // ---------- renderer / scene ----------
 const renderer=new THREE.WebGLRenderer({antialias:!LOW,powerPreference:'high-performance'});
 renderer.setPixelRatio(LOW?1:Math.min(devicePixelRatio,2));
@@ -403,7 +404,7 @@ addEventListener('keydown',e=>{ac();if(e.getModifierState&&$('caps'))$('caps').s
  if(state!=='play'){if(e.key==='Enter'&&!overlay.classList.contains('hide')){const b=card.querySelector('button.gold')||card.querySelector('button');if(b){e.preventDefault();b.click()}}return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.length!==1)return;e.preventDefault();inputChar(e.key)});
 $('pauseBtn').onclick=()=>{sfx.click();state==='paused'?resume():pause()};
-$('muteBtn').onclick=()=>{muted=!muted;localStorage.setItem(LS+'Mute',muted?'1':'0');soundUI();if(master)master.gain.value=muted?0:.8;if(!muted)sfx.click()};
+$('muteBtn').onclick=()=>{muted=!muted;if(muted)window.gameMusic.stop();localStorage.setItem(LS+'Mute',muted?'1':'0');soundUI();if(master)master.gain.value=muted?0:.8;if(!muted)sfx.click()};
 $('gfxBtn').onclick=()=>{const m=gfxModes[(gfxModes.indexOf(gfxMode)+1)%3];localStorage.setItem(LS+'Gfx',m);location.reload()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 addEventListener('resize',()=>{resize();for(const o of active)o.w=0});
@@ -417,7 +418,7 @@ function step(dt){T+=dt;
   hudT-=dt;if(hudT<=0){hudT=.25;hudDirty=true}if(hudDirty){hudDirty=false;updateHUD()}if(!locked)refreshHint()}
  updateParts(dt);updatePetals(dt,T);updateKatana(dt,T);updateStreaks(dt);updatePieces(dt);
  shakeT=Math.max(0,shakeT-dt);camera.position.set(CAM.x+Math.sin(T*.4)*.12+(shakeT?rnd(-1,1)*shakeT*.5:0),CAM.y+Math.sin(T*.6)*.06+(shakeT?rnd(-1,1)*shakeT*.4:0),CAM.z);camera.lookAt(LOOK);}
-function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());step(dt);if(state==='play'||active.length)updateLabels();renderer.render(scene,camera)}
+function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());step(dt);window.gameMusic.update(state==='play'||state==='ready');if(state==='play'||active.length)updateLabels();renderer.render(scene,camera)}
 // ---------- test API ----------
 window.__game={get state(){return state},get level(){return survival?0:li+1},get lives(){return lives},get score(){return score},get stats(){return{slices,misses,correct,wrong,combo,bestCombo,wpm:wpm(),acc:accP(),spawned,total,stars:survival?0:computeStars()}},
  get targets(){return active.map(o=>({label:o.label,typed:o.typed,t:+o.t.toFixed(3),locked:o.locked,kind:o.kind}))},get stars(){return stars.slice()},get low(){return LOW},levels:LEVELS.map(l=>l.name),

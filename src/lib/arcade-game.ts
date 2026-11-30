@@ -14,6 +14,8 @@ export const arcadeGames = {
   "fraction-factory": { name: "Fraction Factory", subject: "Math", subjectSlug: "math", description: "Slice and pack fractions for robots across 12 levels and Rush Mode.", readySelector: "#playBtn" },
   "typing-ninja": { name: "Typing Ninja", subject: "Language & Reading", subjectSlug: "reading", description: "Practise keyboard rows, capitals, words, and sentences across 12 levels.", readySelector: "#card [data-a='play']" },
   "planet-hopper": { name: "Planet Hopper", subject: "Science", subjectSlug: "science", description: "Fly a rocket around the solar system and discover planets, moons, and more.", readySelector: "#startBtn" },
+  "bridge-builder": { name: "Bridge Builder", subject: "Science", subjectSlug: "science", description: "Design and test bridges across 25 engineering challenges.", readySelector: "#play" },
+  "circuit-city": { name: "Circuit City", subject: "Science", subjectSlug: "science", description: "Explore circuits and transistors through 15 missions and a creative playground.", readySelector: "#labels .terminal" },
 };
 
 export async function serveArcadeGame(slug: keyof typeof arcadeGames) {
@@ -24,10 +26,10 @@ export async function serveArcadeGame(slug: keyof typeof arcadeGames) {
   const styleSources = slug === "planet-hopper" ? "'self' 'unsafe-inline'" : "'unsafe-inline'";
   try {
     let html = await readFile(path.join(process.cwd(), "src", "games", slug, "index.html"), "utf8");
-    if (["math-army", "math-kart", "code-commander", "spelling-snake", "map-quest", "planet-hopper"].includes(slug)) {
-      html = html.replace("<html", `<html data-portal-sound-game="${slug}"`);
-      html = html.replace("<head>", '<head><script src="/games/game-sound.js"></script>');
-    }
+    html = html.replace("<html", `<html data-portal-sound-game="${slug}"`);
+    const portalAudio = ["math-army", "math-kart", "code-commander", "spelling-snake", "map-quest", "planet-hopper"].includes(slug);
+    const soundScripts = `${portalAudio ? '<script src="/games/game-sound.js"></script>' : ""}${!["math-kart", "bridge-builder", "circuit-city"].includes(slug) ? '<script src="/games/game-music.js"></script>' : ""}`;
+    html = html.replace("<head>", `<head>${soundScripts}`);
     if (slug !== "planet-hopper") {
       const game = progressGameSchema.parse(slug);
       const progress = userId

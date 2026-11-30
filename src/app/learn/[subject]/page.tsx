@@ -62,6 +62,10 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
       <Link className="button primary" href="/learn/science/map-quest">Play Map Quest <ArrowRight size={18} /></Link>
       <p>Planet Hopper: fly a rocket through the solar system, visit planets and moons, and discover facts about each destination.</p>
       <Link className="button primary" href="/learn/science/planet-hopper">Play Planet Hopper <ArrowRight size={18} /></Link>
+      <p>Bridge Builder: design and test bridges across 25 engineering challenges.</p>
+      <Link className="button primary" href="/learn/science/bridge-builder">Play Bridge Builder <ArrowRight size={18} /></Link>
+      <p>Circuit City: wire components, explore transistors, and create circuits in a 3D playground.</p>
+      <Link className="button primary" href="/learn/science/circuit-city">Play Circuit City <ArrowRight size={18} /></Link>
     </section>}
     <h2 className="lessons-title">Choose your grade</h2>
     <p className="history-intro">Ontario curriculum learning for Grades 1–8. Choose a grade to explore its topic lessons, guided activities, practice and separate mixed-format quizzes.</p>

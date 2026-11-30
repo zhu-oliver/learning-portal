@@ -30,6 +30,7 @@ export default async function PublicGamePage({ params }: { params: Promise<{ gam
       <p className="small-note">{slug === "planet-hopper"
         ? "Planet Hopper is unsaved exploration, whether or not you sign in."
         : "You can play without an account. Sign in to save game progress privately across devices."}</p>
+      {(slug === "bridge-builder" || slug === "circuit-city") && <p className="small-note">Completed {slug === "bridge-builder" ? "levels" : "missions"} save when signed in. Your {slug === "bridge-builder" ? "bridge designs" : "circuits and playground build"} are temporary and are discarded when the game is restarted or closed.</p>}
       <ArcadeGamePlayer name={game.name} src={src} readySelector={game.readySelector}
         restartNote="Restart returns to the beginning of the game. Progress is saved only when you are signed in." />
     </main>

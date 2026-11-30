@@ -907,6 +907,7 @@ function removeHeavy(i) {
   heavies.splice(i, 1);
 }
 function destroyHeavy(i) {
+  window.gameMusic.effect('action');
   const h = heavies[i];
   for (let k = 0; k < 4; k++) burst(h.x + rand(-1, 1), rand(0.5, 2), h.z + rand(-1, 1), k % 2 ? cYellow : cOrange, 18, 7);
   puff(h.x, 0.6, h.z, h.type === 'tank' ? 22 : 14, h.type === 'tank' ? 2.2 : 1.6, 0.28);
@@ -1060,6 +1061,7 @@ function startWave() {
   });
 }
 function bossDefeated() {
+  window.gameMusic.effect('win');
   phase = 'victory'; winT = 2;
   for (let k = 0; k < 8; k++) burst(bossX + rand(-2, 2), rand(1, 6), bossZ + rand(-1, 1), k % 2 ? cYellow : cRed, 30, 8);
   boss.visible = false; eBul = []; wave = null;
@@ -1420,6 +1422,7 @@ function update(dt) {
       burst(c.x, 1, c.z, cGreen, 30, 6);
       if (weapon < WEAPONS.length - 1) {
         setWeapon(weapon + 1);
+        window.gameMusic.effect('upgrade');
         const w = WEAPONS[weapon];
         changeArmy(5);
         toast(`${w.icon} ${w.name}!  ${w.dmg} dmg${w.rate < 0.2 ? ' • rapid fire' : ''}`, '#7dffb0');
@@ -1724,6 +1727,7 @@ function sync(dt) {
 const clock = new THREE.Clock();
 function frame() {
   requestAnimationFrame(frame);
+  window.gameMusic.update(state === 'play');
   const dt = Math.min(clock.getDelta(), 0.05);
   if (state === 'play') update(dt);
   else if (state !== 'paused') time += dt;

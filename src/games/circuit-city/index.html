@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Circuit City 3D</title>
+  <style>
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;background:#8cc9d9;color:#eefaff}
+    button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #ffd36c;outline-offset:2px}button:disabled{opacity:.48;cursor:not-allowed}[hidden]{display:none!important}
+    #board{position:relative;width:100%;height:100%;height:100dvh;overflow:hidden;touch-action:none}#scene{display:block;width:100%;height:100%}#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .terminal,.part-label,.wire-target{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;font-weight:800;touch-action:none}
+    .terminal{width:30px;height:30px;border:3px solid #e9fcff;border-radius:50%;background:#167fc0;color:#fff;padding:0;box-shadow:0 2px 8px #063e5f99;font-size:11px;line-height:24px}
+    .terminal.chosen{background:#ffad2e;outline:3px solid #ffe38c}.part-label{border:1px solid #b2e3e1;background:#0d4056e8;color:#f4fffb;border-radius:7px;padding:3px 6px;white-space:nowrap;box-shadow:0 2px 6px #123e4e66;font-size:11px}
+    .part-label.selected{background:#dfaa34;color:#113749}.part-label.movable{cursor:grab}.part-label.movable:active{cursor:grabbing}
+    .wire-target{width:30px;height:30px;border:2px solid white;border-radius:50%;background:#c64232;color:white;line-height:22px;padding:0}
+    .hud{position:absolute;z-index:5;pointer-events:none}.hud>*{pointer-events:auto}.glass{background:#0b354de8;border:1px solid #82c4d18c;box-shadow:0 7px 25px #0e34484d;backdrop-filter:blur(8px);border-radius:14px}
+    .top-left{left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:min(390px,calc(100% - 24px))}
+    .mission{padding:10px 12px}.mission-head{display:flex;align-items:center;gap:8px}.brand{font-weight:900;letter-spacing:.07em;color:#ffce6a;font-size:.72rem;text-transform:uppercase}.mission h1{font-size:1.04rem;line-height:1.2;margin:0;flex:1}.mission p{margin:5px 0 0;color:#d1edf1;font-size:.8rem}.badge{color:#ffdc89;font-weight:800;font-size:.72rem}
+    .top-right{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:48%}
+    .btn{border:1px solid #95c7d680;border-radius:9px;padding:8px 11px;background:#124a64eb;color:#f5ffff;font-weight:750;box-shadow:0 3px 0 #092c3d;white-space:nowrap}.btn:hover,.btn.active{background:#247e89}.btn.primary{background:#f8bc4e;color:#173b4c;border-color:#ffe09a}.btn.danger.active{background:#b24439}.btn.small{font-size:.77rem;padding:6px 8px}
+    .tools{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+    .feedback{left:50%;bottom:calc(var(--tools-height,40px) + 22px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(620px,90%);min-width:min(360px,85%);text-align:center;padding:8px 12px;color:#efffff;font-weight:700;font-size:.84rem}
+    .feedback.good{background:#126453ee}.feedback.bad{background:#923d32ee}.feedback:empty{display:none}
+    .drawer{left:max(12px,env(safe-area-inset-left));bottom:calc(var(--tools-height,40px) + 22px + env(safe-area-inset-bottom));width:min(760px,calc(100% - 24px));padding:10px}.drawer h2,.menu h2,.inspector h2{margin:0 0 5px;font-size:.95rem}.drawer p,.menu p,.inspector p{margin:3px 0 8px;color:#c5e1e7;font-size:.76rem}.palette{display:flex;flex-wrap:wrap;gap:5px;max-height:180px;overflow:auto}.palette button{font-size:.78rem}
+    .menu{left:max(12px,env(safe-area-inset-left));top:90px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 170px);overflow:auto;padding:12px}.mode-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0 11px}.mode-list button{white-space:normal;text-align:left}.mode-list button.selected{background:#327f82}.mode-list span{float:right;color:#ffd46c}.safety{color:#f9dea1;font-size:.73rem;line-height:1.4}
+    .inspector{right:max(12px,env(safe-area-inset-right));top:90px;width:min(250px,calc(100% - 24px));padding:11px;overflow:auto}.inspector .actions{display:flex;gap:5px;flex-wrap:wrap}.inspector .reading{color:#ffe0a2;font-weight:800}.close{float:right;margin-left:6px}
+    #hintText{left:50%;top:100px;transform:translateX(-50%);width:min(480px,88%);padding:11px;color:#fff1bf;font-weight:650}
+    #graphicsError{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px;max-width:90%;background:#8c392eea}
+    @media(max-width:700px){.top-left{width:calc(100% - 24px)}.mission{padding:8px 10px}.mission p{font-size:.72rem}.top-right{top:95px;left:12px;right:auto;max-width:calc(100% - 24px);justify-content:flex-start}.top-right .btn{font-size:.7rem;padding:6px 7px}.menu,.inspector{top:150px;max-height:calc(100% - 220px)}.tools .btn{font-size:.7rem;padding:7px}.feedback{font-size:.72rem;max-width:95%}.palette{max-height:125px}#hintText{top:145px}}
+  </style>
+</head>
+<body>
+<main id="board" aria-label="Circuit City 3D game">
+  <canvas id="scene" aria-label="3D circuit board"></canvas>
+  <div id="labels"></div>
+  <section class="hud top-left"><div class="glass mission">
+    <div class="brand">⚡ CIRCUIT CITY · <span id="mode"></span> <span id="progress" class="badge"></span></div>
+    <div class="mission-head"><h1 id="title"></h1></div><p id="goal"></p>
+  </div></section>
+  <div class="hud top-right">
+    <button id="projectsButton" class="btn" type="button" aria-expanded="false">☰ Missions</button>
+    <button id="sound" class="btn" type="button" aria-pressed="false">Sound off</button>
+    <button id="cameraButton" class="btn" type="button">View</button>
+  </div>
+  <div id="projectMenu" class="hud glass menu" hidden>
+    <button id="closeProjects" class="btn small close" type="button" aria-label="Close missions">✕</button><h2>Explore Circuit City</h2>
+    <p>Choose a tutorial, challenge, or open playground.</p>
+    <div class="brand">Tutorials</div><div id="tutorials" class="mode-list"></div>
+    <div class="brand">Challenges</div><div id="levels" class="mode-list"></div>
+    <div class="brand">Create</div><div id="sandbox" class="mode-list"></div>
+    <div class="safety"><strong>Safety:</strong> This simplified virtual 6 V circuit is not wiring instructions. Never connect wires to wall outlets or mains electricity. Real batteries and components need adult supervision and correctly rated parts.</div>
+  </div>
+  <div id="inspect" class="hud glass inspector" hidden></div>
+  <div id="hintText" class="hud glass" hidden></div>
+  <p id="graphicsError" class="hud glass" role="alert" hidden></p>
+  <div id="feedback" class="hud glass feedback" role="status" aria-live="polite"></div>
+  <div id="paletteWrap" class="hud glass drawer" hidden>
+    <button id="closePalette" class="btn small close" type="button" aria-label="Close toolbox">✕</button>
+    <h2>Component toolbox</h2><p>Select a part to add it. Move parts by dragging their labels; select a part for its controls.</p>
+    <div id="palette" class="palette"></div>
+  </div>
+  <div class="hud tools">
+    <button id="test" class="btn primary" type="button">▶ Test</button>
+    <button id="hint" class="btn" type="button" aria-expanded="false">💡 Hint</button>
+    <button id="paletteButton" class="btn" type="button" hidden>＋ Parts</button>
+    <button id="erase" class="btn danger" type="button" aria-pressed="false">✂ Remove</button>
+    <button id="undo" class="btn" type="button">↶ Undo wire</button>
+    <button id="clear" class="btn" type="button">Clear wires</button>
+    <button id="next" class="btn primary" type="button" hidden>Next →</button>
+  </div>
+</main>
+<script src="/games/circuit-city/engine.js"></script>
+<script type="module" src="/games/circuit-city/game.js"></script>
+</body>
+</html>

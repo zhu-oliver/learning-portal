@@ -11,7 +11,7 @@
     if (status) status.textContent = "Sound is unavailable. Check your browser and device sound settings.";
   }
   function unlock() {
-    if (!enabled || game === "spelling-snake") return;
+    if (!enabled) return;
     try {
       if (!context) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -47,7 +47,11 @@
       oscillator.stop(start + 0.16);
     });
   }
-  window.portalSound = { get enabled() { return enabled; }, play, report };
+  window.portalSound = {
+    get enabled() { return enabled; },
+    getAudio() { return enabled && context?.state === "running" ? { context, master } : null; },
+    play, report,
+  };
   window.addEventListener("pointerdown", unlock, true);
   window.addEventListener("keydown", unlock, true);
   document.addEventListener("DOMContentLoaded", () => {
@@ -68,6 +72,7 @@
       try { localStorage.setItem(key, enabled ? "on" : "off"); }
       catch (error) { console.warn("Sound preference could not be saved:", error); }
       if (master) master.gain.value = enabled ? 1 : 0;
+      window.dispatchEvent(new Event("portal-sound-change"));
       if (!enabled && game === "spelling-snake" && window.speechSynthesis) window.speechSynthesis.cancel();
       status.textContent = "";
       update();

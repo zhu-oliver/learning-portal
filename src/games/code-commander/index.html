@@ -391,6 +391,7 @@ async function enemyFire(res,tk){
 }
 async function animateAction(before,res,instant,tk){
  if(instant){syncVisual();if(res.msg&&!res.failure)showMessage(res.msg);return}
+ if(res.bump)window.gameMusic.effect('wrong');else if(res.kind==='fire')window.gameMusic.effect('action');else if(res.star)window.gameMusic.effect('collect');
  const after={...tank},[bx,bz]=W(before.x,before.z),[ax,az]=W(after.x,after.z),k=res.kind;
  if(k==='forward'&&!res.bump){let last=0,dt0=0;await tween(360,t=>{const e=ease(t);tankMesh.position.set(bx+(ax-bx)*e,Math.abs(Math.sin(t*Math.PI*3))*.015,bz+(az-bz)*e);rollTreads((e-last)*-2,(e-last)*-2);last=e;
    if(t-dt0>.18){dt0=t;const back=tankMesh.position.clone().add(V(-(ax-bx)*.45,0,-(az-bz)*.45));dust(back,2,V(-(ax-bx)*.6,0,-(az-bz)*.6))}},tk)}
@@ -435,6 +436,7 @@ $('run').onclick=()=>advance(true);$('step').onclick=()=>advance(false);$('reset
 // ---------- frame loop ----------
 let last=performance.now(),time=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+ window.gameMusic.update(state==='playing'&&!overlayKind);
  waterTex.offset.x+=dt*.035;waterTex.offset.y+=dt*.02;
  if(goalObj){const c=goalObj.cloth,pa=c.geometry.attributes.position,b=c.userData.base;for(let i=0;i<pa.count;i++){const x=b[i*3];pa.setZ(i,Math.sin(x*8-time*5)*x*.16);pa.setY(i,b[i*3+1]-x*x*.08+Math.sin(x*6-time*4)*.012)}pa.needsUpdate=true;c.geometry.computeVertexNormals();
   goalObj.pad.scale.setScalar(1+.1*Math.sin(time*3));}

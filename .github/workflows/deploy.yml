@@ -27,6 +27,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test -- --maxWorkers=2 --testTimeout=15000
+      - run: node --test src/games/bridge-builder/levels.test.mjs src/games/circuit-city/engine.test.mjs
       - run: npm run build
       - name: Assemble standalone application
         run: |
@@ -40,6 +41,8 @@ jobs:
             src/games/typing-ninja/index.html src/games/time-traveler/index.html \
             src/games/map-quest/index.html \
             src/games/planet-hopper/index.html \
+            src/games/bridge-builder/index.html src/games/circuit-city/index.html \
+            public/games/circuit-city/engine.js public/games/circuit-city/game.js \
             public/games/planet-hopper/explorer.js public/games/planet-hopper/explorer.css \
             public/games/planet-hopper/object-details.js public/games/planet-hopper/object-images.js \
             public/games/planet-hopper/textures/earth.jpg public/games/planet-hopper/textures/mercury.jpg \

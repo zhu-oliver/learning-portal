@@ -4,7 +4,7 @@ A Next.js learning portal with **Ontario Grade 1–8 lessons** and all-grades pr
 
 ## Included
 
-The public **[Games directory](https://www.little-oak.ca/games)** lists all ten games and can be used without signing in. Guest game progress exists only for the current play session and is not saved. Signing in saves progress privately to the Google account.
+The public **[Games directory](https://www.little-oak.ca/games)** lists all twelve games and can be used without signing in. Guest game progress exists only for the current play session and is not saved. Signing in saves milestones privately to the Google account.
 
 - Google login and sign-out using Auth.js (NextAuth v5 beta, pinned).
 - Server-side protection for the dashboard, subject pages, and lessons. The public Games directory and individual games can be played without signing in; guest progress is temporary and not saved.
@@ -31,6 +31,8 @@ The public **[Games directory](https://www.little-oak.ca/games)** lists all ten 
 
 Math also offers **Math Kart** at `/games/math-kart`: eight racing tracks with maths gates, solo racing, and two-player split screen on the same device. Both arcade games share the restart/fullscreen player and non-cacheable HTML-serving helper. Math Kart's portal copy is `src/games/math-kart/index.html`, imported from `C:\games\mathkart\index.html` without changing that original or its backup. It reuses the local Three.js 0.170.0 runtime under `public/games/math-army/vendor`, adding the licensed `geometries/RoundedBoxGeometry.js` utility, with no CDN requests. Signed-in stars save to Azure SQL, including same-device two-player rewards; guest progress is temporary and not saved. Player-count and graphics preferences stay local and shared within that browser profile. Progress is separate from quiz history. Solo touch controls are available; two-player mode requires a keyboard. Preserve the progress adapter when importing and deploying future game updates.
 
+Math Kart generates its own race music, engine and action sounds locally. The in-game sound toggle controls them all; race audio stops when paused, finished, or hidden. In split screen, the engine follows the average speed of the unfinished players.
+
 ## Code Commander
 
 Math offers **Code Commander** at `/learn/math/code-commander`: 25 missions teaching sequences, turns, loops, nested loops and conditions through a block-programmed tank adventure. It uses the shared protected HTML delivery and restart/fullscreen player. Its initial ready selector is `#play` (the main-menu button), not a mission button, because missions open on a second menu. The portal copy at `src/games/code-commander/index.html` is imported from `C:\games\codecommander\index.html`; the original and its backup are unchanged. Only import-map URLs are changed to reuse the licensed, locally hosted Three.js 0.170.0 runtime and `RoundedBoxGeometry` under `public/games/math-army/vendor`. Import and deploy future updates to refresh the portal copy.
@@ -53,13 +55,21 @@ All three use non-cacheable HTML delivery and the shared restart/fullscreen play
 
 Progress saves privately to Azure SQL, separate from quiz history. Restart discards the current simulation/order/round while retaining saved account progress. Clearing browser data removes device preferences and legacy progress, not account progress. WebGL is required. Moving graphics, flashing feedback, and Typing Ninja's cartoon sword effects warrant adult review. Ecosystem Island is a simplified simulation, not real-world wildlife advice.
 
+## Bridge Builder and Circuit City
+
+Science offers **Bridge Builder** and **Circuit City** at `/games/bridge-builder` and `/games/circuit-city`. Bridge Builder has 25 levels: place road and support members, balance the budget, and test vehicles. Circuit City has 15 circuit missions, including transistor challenges, plus a playground. Select terminals to connect them and test the circuit. Both need WebGL; Circuit City's electrical model is simplified and is not real wiring advice. Never connect wires to mains electricity, and use real components only with adult supervision.
+
+Signed-in level stars and completed missions save to the account; guests have temporary progress. Bridge designs and playground layouts remain in memory only and are discarded on restart or closing the game; sound and graphics preferences remain on the device. Both games have their own sound controls and effects. The portal copies in `src/games/bridge-builder` and `src/games/circuit-city`, and Circuit City's scripts in `public/games/circuit-city`, come from `C:\games\bridgebuilder` and `C:\games\circuitcity`; the originals are unchanged. Bridge Builder uses the local Three.js 0.160.0 runtime; Circuit City uses the local 0.170.0 runtime. Preserve the portal progress and temporary-build adapters when importing updates. Run `node --test src/games/bridge-builder/levels.test.mjs src/games/circuit-city/engine.test.mjs` for their physics and simulation regressions.
+
 ## Private account game progress
 
 Games provide an in-game sound on/off control, including in fullscreen. Sound settings are stored per game in the browser. Math Army, Math Kart, Code Commander, Map Quest and Planet Hopper use locally generated feedback sounds; Spelling Snake uses the browser's speech voice, which may depend on device and browser support. Audio starts after player interaction as required by browsers.
 
+The other games have locally generated background music during play and action sounds; existing sound controls mute both. Bridge Builder and Circuit City use their own generated effects, with in-game mute controls. Spelling Snake quiets its music and effects while a word is spoken. Music pauses when a game is paused or hidden.
+
 In Math Army, weapon crates also change the army's equipment and coloured gear to match each weapon tier; starting a level restores the basic rifle appearance.
 
-The nine games with milestones save to `dbo.GameProgress` in the existing Azure SQL database, keyed by the authenticated `google:<providerAccountId>` and game slug. Planet Hopper remains unsaved exploration. Stored data is limited to stars, cumulative coins, best scores, earned passport stamps (place names or chapter/question identifiers), supported last-played levels, and an update timestamp. Graphics, sound and player-count preferences remain browser-local; current scenes, programs, flights and typed answers are not saved. Milestones are client-reported, not verified achievements.
+The eleven games with milestones save to `dbo.GameProgress` in the existing Azure SQL database, keyed by the authenticated `google:<providerAccountId>` and game slug. Planet Hopper remains unsaved exploration. Stored data is limited to stars, cumulative coins, best scores, earned passport stamps (place names or chapter/question identifiers), supported last-played levels, and an update timestamp. Graphics, sound and player-count preferences remain browser-local; current scenes, programs, flights and typed answers are not saved. Milestones are client-reported, not verified achievements.
 
 Authenticated HTML loads SQL progress before the game starts and injects an account/game-bound token and the self-hosted `public/games/account-progress.js` adapter. Each imported module scopes its `localStorage` binding to this adapter; only registered progress keys use account memory and SQL, while other settings use native local storage. This is not a global storage monkeypatch. Preserve that binding on future imports. Startup storage errors stop the game visibly instead of quietly creating empty progress. The bounded same-origin API never accepts an owner ID from the client and rejects stale iframe writes after an account change.
 

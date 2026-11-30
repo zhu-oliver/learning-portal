@@ -10,11 +10,13 @@ export const progressGames = {
   "fraction-factory": { levels: 12, containerKey: "fractionFactorySave", coins: true, bestField: "rushBest" },
   "typing-ninja": { levels: 12, starKey: "typingNinjaStars", bestKey: "typingNinjaBest" },
   "map-quest": { levels: 12, containerKey: "mapquest-v1", coins: true, stamps: true },
+  "bridge-builder": { levels: 25, starKey: "bridgeBuilderStars" },
+  "circuit-city": { levels: 15, starKey: "circuitCityStars" },
 };
 export type ProgressGame = keyof typeof progressGames;
 export const progressGameSchema = z.enum([
   "math-army", "math-kart", "code-commander", "spelling-snake", "ecosystem-island",
-  "time-traveler", "fraction-factory", "typing-ninja", "map-quest",
+  "time-traveler", "fraction-factory", "typing-ninja", "map-quest", "bridge-builder", "circuit-city",
 ]);
 export const gameProgressSchema = z.object({
   stars: z.array(z.number().int().min(0).max(3)).max(25),

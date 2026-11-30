@@ -30,9 +30,10 @@ function setup(game = "math-army", initial?: string) {
   const win = {
     AudioContext, speechSynthesis,
     addEventListener: events.addEventListener.bind(events),
+    dispatchEvent: events.dispatchEvent.bind(events),
     portalSound: undefined as undefined | { enabled: boolean; play: (kind?: string) => void },
   };
-  runInNewContext(script, { window: win, document: doc, localStorage, console });
+  runInNewContext(script, { window: win, document: doc, localStorage, console, Event });
   doc.dispatchEvent(new Event("DOMContentLoaded"));
   const button = doc.querySelector("button")!;
   return { win, events, button, storage, start, speechSynthesis, getContext: () => contexts[0] };

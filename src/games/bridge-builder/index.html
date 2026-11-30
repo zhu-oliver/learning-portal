@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bridge Builder Junior</title>
+<script type="importmap">{"imports":{"three":"/games/vendor/three-0.160.0/three.module.js"}}</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;background:#8fc8ef;user-select:none;-webkit-user-select:none}
+#world{position:fixed;inset:0;touch-action:none}#world canvas{display:block}
+button{font:inherit;cursor:pointer;border:0}
+#top{position:fixed;left:12px;right:12px;top:10px;display:flex;gap:10px;align-items:flex-start;pointer-events:none;z-index:2}
+#top>*{pointer-events:auto}
+.panel{background:#1d3557e6;color:#fff;border-radius:14px;padding:8px 14px;box-shadow:0 4px 14px #0003}
+#title{font-weight:900;font-size:17px;line-height:1.15}#title small{display:block;font-weight:700;font-size:12px;color:#ffd166}
+#budget{min-width:220px}#budget .row{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+#bar{height:9px;background:#ffffff30;border-radius:6px;margin-top:5px;overflow:hidden}#barFill{height:100%;width:0;background:linear-gradient(90deg,#06d6a0,#ffd166);transition:width .2s}
+#budget.over #barFill{background:#ef476f}#budget.over .row b{color:#ff8fa3}
+.spacer{flex:1}
+.tbtn{background:#fff;color:#1d3557;border-radius:12px;padding:9px 13px;font-weight:800;box-shadow:0 3px 0 #b9c6d6}
+.tbtn:active{transform:translateY(2px);box-shadow:none}
+#tools{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#1d3557e6;padding:8px;border-radius:18px;box-shadow:0 6px 20px #0004;z-index:2;max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center}
+.mat{display:flex;flex-direction:column;align-items:center;min-width:72px;padding:6px 8px;border-radius:12px;background:#2c4a73;color:#fff;font-weight:800;font-size:13px;border:3px solid transparent}
+.mat .ic{font-size:22px;line-height:1.1}.mat .pr{font-size:10px;color:#a8c3e6;font-weight:700}
+.mat.sel{border-color:#ffd166;background:#3b6296}.mat .sw{width:34px;height:5px;border-radius:3px;margin-top:3px}
+.sep{width:2px;align-self:stretch;background:#ffffff25;margin:0 2px}
+.act{padding:10px 12px;border-radius:12px;background:#2c4a73;color:#fff;font-weight:800;font-size:13px}
+#go{background:linear-gradient(#ffd166,#f4a300);color:#3b2a00;font-size:17px;padding:12px 20px;border-radius:14px;box-shadow:0 4px 0 #b57700;font-weight:900}
+#go.stop{background:linear-gradient(#a9c7ef,#7aa3d8);box-shadow:0 4px 0 #4d74a8;color:#10284a}
+#tools.sim .mat,#tools.sim .act{opacity:.35;pointer-events:none}
+#msg{position:fixed;left:50%;top:78px;transform:translateX(-50%);background:#fffbea;color:#5a3b00;border:2px solid #ffd166;border-radius:12px;padding:8px 16px;font-weight:800;display:none;z-index:3;box-shadow:0 4px 14px #0002;text-align:center;max-width:90vw}
+#tag{position:fixed;pointer-events:none;background:#1d3557;color:#fff;padding:3px 8px;border-radius:8px;font-size:12px;font-weight:800;display:none;z-index:3;white-space:nowrap}
+#tag.bad{background:#d62839}
+#legend{position:fixed;right:12px;bottom:96px;background:#1d3557e6;color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;display:none;z-index:2}
+#legend .grad{width:150px;height:10px;border-radius:5px;background:linear-gradient(90deg,#3ad16b,#ffd23f,#ff3b30);margin:4px 0}
+#legend .lbl{display:flex;justify-content:space-between;font-size:10px;color:#cfe0f5}
+#help{position:fixed;left:12px;bottom:96px;background:#ffffffe0;color:#1d3557;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600;z-index:2;max-width:260px;line-height:1.4}
+#overlay{position:fixed;inset:0;background:#0d1b2a99;display:flex;align-items:center;justify-content:center;z-index:10;padding:14px}
+#overlay.hide{display:none}
+.card{background:#fff;color:#1d293b;border-radius:22px;padding:24px 28px;max-width:520px;width:100%;text-align:center;box-shadow:0 14px 44px #0007;max-height:92vh;overflow:auto}
+.card.wide{max-width:760px}.card h1{font-size:40px;margin:4px 0;color:#1d3557}.card h2{margin:4px 0 10px;color:#1d3557}
+.card .sub{color:#5b6b80;margin:6px 0}
+.card button{margin:6px 4px;padding:12px 22px;border-radius:14px;font-weight:900;font-size:16px;background:linear-gradient(#ffd166,#f4a300);color:#3b2a00;box-shadow:0 4px 0 #b57700}
+.card button.sec{background:#e8eef6;color:#1d3557;box-shadow:0 4px 0 #b9c6d6}
+.lesson{background:#eaf4ff;border-radius:14px;padding:12px 14px;color:#24476f;text-align:left;line-height:1.45;margin:10px 0}
+.lesson b{color:#d1495b}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0}.stats div{background:#f1f5fa;border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px;color:#33475f}
+.big{font-size:46px;color:#f4a300;letter-spacing:6px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.lv{background:#e8eef6;border-radius:14px;padding:10px 4px;color:#1d3557;font-weight:900;box-shadow:0 3px 0 #b9c6d6;margin:0!important;font-size:14px!important}
+.lv .n{font-size:24px}.lv .s{color:#f4a300;font-size:15px}.lv:disabled{opacity:.5;cursor:default}
+.mats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.mats div{background:#f1f5fa;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;color:#33475f}
+@media(max-width:760px){#top{flex-wrap:wrap;gap:6px;left:8px;right:8px;top:8px}#top .spacer{display:none}#title,#budget{flex:1 1 40%;min-width:0;padding:7px 10px}#budget .row{font-size:12px}.tbtn{flex:1;padding:6px 4px;font-size:12px;white-space:nowrap}#help{display:none}.mat{min-width:56px;padding:4px 5px;font-size:11px}.mat .ic{font-size:18px}.act{padding:8px;font-size:12px}#go{padding:10px 14px;font-size:15px}#title{font-size:14px}#legend{bottom:150px}}
+</style></head>
+<body>
+<div id="world"></div>
+<div id="top"><div class="panel" id="title">Bridge Builder Junior<small></small></div><div class="panel" id="budget"><div class="row"><span>Cost</span><b id="cost">$0 / $0</b></div><div id="bar"><div id="barFill"></div></div></div><div class="spacer"></div><button class="tbtn" id="hintBtn">💡 Hint</button><button class="tbtn" id="soundBtn" aria-pressed="true">Sound on</button><button class="tbtn" id="gfxBtn">⚙️ Auto</button><button class="tbtn" id="lvlBtn">🗺️ Levels</button></div>
+<div id="tools"><div id="matBtns" style="display:flex;gap:6px"></div><div class="sep"></div><button class="act" id="erase">🧽 Erase</button><button class="act" id="undo">↶ Undo</button><button class="act" id="clear">🗑️ Clear</button><div class="sep"></div><button id="go">▶ Test Drive</button></div>
+<div id="help"><b>How to build:</b> drag from a <span style="color:#d62839;font-weight:900">red anchor</span> or a joint to a grid dot. Tap a joint, then tap dots to chain pieces. Right-click (or Erase) removes a piece.</div>
+<div id="legend">Stress<div class="grad"></div><div class="lbl"><span>relaxed</span><span>about to snap!</span></div></div>
+<div id="msg"></div><div id="tag"></div>
+<div id="overlay"><div class="card" id="card"></div></div>
+<script type="module">
+
+// ===== Three.js scene =====
+import * as THREE from 'three';
+const localStorage = window.portalGameProgress;
+const $=id=>document.getElementById(id);
+const FZ=1.3, FLOOR=-11, WATER=-9.4, FRONT=3.4;
+let gfxMode=localStorage.getItem('bridgeGfx')||'auto', gfxLow=false;
+const weakHw=(navigator.hardwareConcurrency||8)<=4||/CrOS|Android|iPhone|iPad/.test(navigator.userAgent);
+function lowWanted(){return gfxMode==='low'||(gfxMode==='auto'&&weakHw)}
+gfxLow=lowWanted();
+const renderer=new THREE.WebGLRenderer({antialias:!gfxLow,powerPreference:'high-performance'});
+renderer.setPixelRatio(gfxLow?1:Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=!gfxLow;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xbfe0f5,45,140);
+const camera=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.1,400);
+scene.add(new THREE.HemisphereLight(0xdff1ff,0x6b5a3a,1.15));
+const sun=new THREE.DirectionalLight(0xfff1d6,2.3);sun.position.set(-14,26,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-18,right:18,top:14,bottom:-14,near:1,far:80});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
+// Sky dome
+{const g=new THREE.SphereGeometry(300,24,16),c=[],top=new THREE.Color(0x3f8fdc),mid=new THREE.Color(0xa9d6f5),hor=new THREE.Color(0xf3e9d2),p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const y=p.getY(i)/300,col=y>0.15?mid.clone().lerp(top,Math.min(1,(y-.15)/.6)):hor.clone().lerp(mid,Math.max(0,(y+.05)/.2));c.push(col.r,col.g,col.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false})))}
+function canvasTex(w,h,draw,rep=[1,1]){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep);t.anisotropy=4;return t}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const woodTex=canvasTex(256,64,(x,w,h)=>{x.fillStyle='#b27a44';x.fillRect(0,0,w,h);for(let i=0;i<40;i++){x.strokeStyle=`rgba(${90+rnd()*40|0},${50+rnd()*25|0},20,${.25+rnd()*.3})`;x.lineWidth=1+rnd()*2;x.beginPath();const y=rnd()*h;x.moveTo(0,y);for(let k=0;k<=8;k++)x.lineTo(k*w/8,y+Math.sin(k+i)*2*rnd());x.stroke()}});
+const asphaltTex=canvasTex(128,128,(x,w,h)=>{x.fillStyle='#4a4e55';x.fillRect(0,0,w,h);for(let i=0;i<1600;i++){const v=60+rnd()*60|0;x.fillStyle=`rgb(${v},${v},${v+4})`;x.fillRect(rnd()*w,rnd()*h,1.5,1.5)}});
+const M={
+ road:new THREE.MeshStandardMaterial({map:asphaltTex,roughness:.92}),line:new THREE.MeshStandardMaterial({color:0xffd23f,roughness:.6,emissive:0x332800}),
+ girder:new THREE.MeshStandardMaterial({color:0x6d7783,metalness:.6,roughness:.45}),
+ wood:new THREE.MeshStandardMaterial({map:woodTex,roughness:.8}),steel:new THREE.MeshStandardMaterial({color:0xc8413a,metalness:.55,roughness:.38}),
+ cable:new THREE.MeshStandardMaterial({color:0x2b2d33,metalness:.7,roughness:.35}),bolt:new THREE.MeshStandardMaterial({color:0x3b4048,metalness:.8,roughness:.3}),
+ concrete:new THREE.MeshStandardMaterial({color:0xb9b4aa,roughness:.9}),anchorTop:new THREE.MeshStandardMaterial({color:0xe63946,roughness:.5,emissive:0x550000}),
+ rock:new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95}),leaf:new THREE.MeshStandardMaterial({color:0x2f7d3a,flatShading:true,roughness:.9}),
+ trunk:new THREE.MeshStandardMaterial({color:0x6b4423,roughness:.9}),grass:new THREE.MeshStandardMaterial({color:0x6fae4a,roughness:1}),
+ water:new THREE.MeshStandardMaterial({color:0x2c8fc0,roughness:.12,metalness:.15,transparent:true,opacity:.88,flatShading:true})
+};
+// Distant mesas and clouds (static)
+{const strata=(y)=>{const t=Math.sin(y*1.7)*.5+.5;return new THREE.Color().setHSL(.05+t*.03,.5,.42+t*.12)};
+ for(let i=0;i<9;i++){const w=10+rnd()*18,h=6+rnd()*14,g=new THREE.CylinderGeometry(w*.42,w*.5,h,7,6),p=g.attributes.position,c=[];for(let k=0;k<p.count;k++){const col=strata(p.getY(k));c.push(col.r,col.g,col.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+  const m=new THREE.Mesh(g,M.rock);m.position.set(-90+i*24+rnd()*8,h/2-3,-70-rnd()*40);scene.add(m)}
+ const cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true});
+ for(let i=0;i<8;i++){const g=new THREE.Group();for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(2+rnd()*2,0),cm);s.position.set(k*2.6,rnd(),rnd());g.add(s)}g.position.set(-80+i*22,22+rnd()*12,-90-rnd()*30);scene.add(g)}}
+let levelGroup=null, gridPts=null, anchorMarks=[], waterMesh=null, trees=null;
+function noise(a,b){return Math.sin(a*1.9+b*.7)*.5+Math.sin(a*.8-b*1.6+2)*.35+Math.sin(a*3.7+b*2.9)*.15}
+function cliff(side,faceX){const W=40,H=-FLOOR+1,D=50,g=new THREE.BoxGeometry(W,H,D,8,24,30),p=g.attributes.position,c=[],green=new THREE.Color(0x5e9e3f);
+ for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i)+(-H/2),z=p.getZ(i);const face=side>0?x>W/2-1e-3:x<-W/2+1e-3;
+  if(face&&y<-.35){const n=Math.abs(noise(y,z))*.75+.1;x-=side*n}p.setX(i,x);
+  const t=Math.sin(y*1.3+noise(z*.2,y)*.6)*.5+.5,col=y>-.3?green:new THREE.Color().setHSL(.045+t*.035,.52,.36+t*.16);c.push(col.r,col.g,col.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();const m=new THREE.Mesh(g,M.rock);m.position.set(faceX-side*W/2,-H/2,FRONT-D/2);m.receiveShadow=true;return m}
+function buildLevelScene(L){if(levelGroup){scene.remove(levelGroup);levelGroup.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ levelGroup=new THREE.Group();scene.add(levelGroup);const X0=-L.span/2,X1=L.span/2;
+ levelGroup.add(cliff(1,X0),cliff(-1,X1));
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(L.span+2,50),new THREE.MeshStandardMaterial({color:0x8a6a4a,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.set(0,FLOOR+.5,FRONT-25);levelGroup.add(floor);
+ const wg=new THREE.PlaneGeometry(L.span+1.6,50,Math.max(8,L.span*3),60);wg.rotateX(-Math.PI/2);waterMesh=new THREE.Mesh(wg,M.water);waterMesh.position.set(0,WATER,FRONT-25);waterMesh.userData.base=wg.attributes.position.array.slice();levelGroup.add(waterMesh);
+ for(let i=0;i<8;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.4+rnd()*.7,0),M.rock.clone());r.material.vertexColors=false;r.material.color.setHSL(.06,.3,.4);r.position.set(X0+.6+rnd()*(L.span-1.2),WATER-.1,-2-rnd()*30);levelGroup.add(r)}
+ for(const s of [-1,1]){const road=new THREE.Mesh(new THREE.BoxGeometry(40,.06,2.8),M.road);road.position.set(s<0?X0-20:X1+20,.03,0);road.receiveShadow=true;levelGroup.add(road);
+  const ln=new THREE.Mesh(new THREE.BoxGeometry(40,.07,.1),M.line);ln.position.copy(road.position);levelGroup.add(ln)}
+ // Finish arch
+ {const fx=X1+3.2,pm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5});for(const z of [-1.8,1.8]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,3.2,10),pm);p.position.set(fx,1.6,z);p.castShadow=true;levelGroup.add(p)}
+  const bt=canvasTex(256,48,(x,w,h)=>{for(let i=0;i<16;i++)for(let j=0;j<3;j++){x.fillStyle=(i+j)%2?'#111':'#fff';x.fillRect(i*16,j*16,16,16)}x.fillStyle='#e63946';x.fillRect(64,6,128,36);x.fillStyle='#fff';x.font='bold 28px sans-serif';x.textAlign='center';x.fillText('FINISH',128,35)});
+  const b2=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.7),new THREE.MeshStandardMaterial({map:bt,side:THREE.DoubleSide}));b2.position.set(fx,2.95,0);b2.rotation.y=-Math.PI/2;levelGroup.add(b2)}
+ // Trees on cliff tops
+ const n=gfxLow?24:60,tg=new THREE.ConeGeometry(.7,2.2,7),kg=new THREE.CylinderGeometry(.12,.16,.7,6);tg.translate(0,1.6,0);kg.translate(0,.35,0);
+ const ti=new THREE.InstancedMesh(tg,M.leaf,n),ki=new THREE.InstancedMesh(kg,M.trunk,n),mt=new THREE.Matrix4(),q=new THREE.Quaternion();
+ for(let i=0;i<n;i++){const s=i%2?1:-1,x=s<0?X0-3-rnd()*30:X1+5-rnd()*1+rnd()*28;let z=-2.8-rnd()*30;const sc=.7+rnd()*.8;mt.compose(new THREE.Vector3(x,0,z),q.setFromAxisAngle(new THREE.Vector3(0,1,0),rnd()*6),new THREE.Vector3(sc,sc,sc));ti.setMatrixAt(i,mt);ki.setMatrixAt(i,mt)}
+ ti.castShadow=!gfxLow;levelGroup.add(ti,ki);
+ // Anchors, towers and piers
+ anchorMarks=[];for(const [ax,ay] of L.anchors){const wx=X0+ax;
+  for(const z of [-FZ,FZ]){const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.4),M.concrete);b.position.set(wx,ay,z);b.castShadow=true;levelGroup.add(b);
+   if(ay>0){const t=new THREE.Mesh(new THREE.BoxGeometry(.45,ay,.45),M.concrete);t.position.set(wx,ay/2,z);t.castShadow=true;levelGroup.add(t)}
+   if(ax>0&&ax<L.span){const h=ay-WATER+1.6,t=new THREE.Mesh(new THREE.BoxGeometry(.7,h,.7),M.concrete);t.position.set(wx,ay-h/2,z);t.castShadow=true;levelGroup.add(t)}}
+  if(ay>0){const cb=new THREE.Mesh(new THREE.BoxGeometry(.35,.35,2*FZ+.4),M.concrete);cb.position.set(wx,ay+.1,0);levelGroup.add(cb)}
+  if(ax>0&&ax<L.span){const wall=new THREE.Mesh(new THREE.BoxGeometry(.5,ay-WATER+1.4,2*FZ),M.concrete);wall.position.set(wx,(ay+WATER-1.4)/2,0);levelGroup.add(wall)}
+  const mk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.1,20),M.anchorTop);mk.rotation.x=Math.PI/2;mk.position.set(wx,ay,FZ+.22);levelGroup.add(mk);anchorMarks.push(mk)}
+ // Grid dots
+ const pts=[];for(let x=0;x<=L.span;x++)for(let y=L.minY;y<=L.maxY;y++)if(!L.anchors.some(a=>a[0]===x&&a[1]===y))pts.push(X0+x,y,FZ+.05);
+ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+ gridPts=new THREE.Points(pg,new THREE.PointsMaterial({size:.24,color:0xffffff,transparent:true,opacity:.75,map:dotTex,alphaTest:.3,depthWrite:false}));levelGroup.add(gridPts);
+ levelGroup.traverse(o=>{if(o.isMesh&&o!==waterMesh)o.receiveShadow=true})}
+const dotTex=canvasTex(32,32,(x)=>{x.fillStyle='#fff';x.beginPath();x.arc(16,16,13,0,7);x.fill();x.strokeStyle='#1d3557';x.lineWidth=3;x.stroke()});
+
+// ===== Physics, materials and levels (no DOM / THREE here so it can be tested headlessly) =====
+const G=9.8;
+const MATS={
+ road:{label:'Road',icon:'🛣️',cost:100,mass:1.6,strength:450,alpha:2e-5,maxLen:2.01,road:true,color:0x4a4f57},
+ wood:{label:'Wood',icon:'🪵',cost:45,mass:0.5,strength:280,alpha:3e-5,maxLen:2.24,color:0xb07a43},
+ steel:{label:'Steel',icon:'🔩',cost:110,mass:1.0,strength:1500,alpha:8e-6,maxLen:2.84,color:0xc2423a},
+ cable:{label:'Cable',icon:'🧵',cost:25,mass:0.12,strength:1100,alpha:3e-6,maxLen:6.4,tension:true,color:0x2b2b30}
+};
+const VEHICLES={
+ car:{label:'Car',mass:6,wheelbase:1.5,r:0.36,speed:3.2},
+ truck:{label:'Truck',mass:30,wheelbase:2.2,r:0.44,speed:2.6},
+ bus:{label:'Bus',mass:40,wheelbase:2.8,r:0.48,speed:2.4}
+};
+const seg=(x1,y1,x2,y2,m)=>[x1,y1,x2,y2,m];
+function deck(span,step=2,y=0){const r=[];for(let x=0;x<span;x+=step)r.push([x,y,Math.min(span,x+step),y,'road']);return r}
+// Warren truss under (dir=-1) or over (dir=1) the deck: chord nodes at odd x, one unit away.
+function warren(span,m,dir=-1,chord=m){const r=[],y=dir;for(let x=0;x<span;x+=2){r.push([x,0,x+1,y,m],[x+1,y,x+2,0,m]);if(x+3<span)r.push([x+1,y,x+3,y,chord])}return r}
+function pierBraces(x,m){return [seg(x-1,-1,x,-2,m),seg(x+1,-1,x,-2,m),seg(x,0,x,-2,m)]}
+const LEVELS=[
+ {name:'First Crossing',span:4,anchors:[[0,0],[4,0],[0,-1],[4,-1]],minY:-2,maxY:2,vehicle:'car',mats:['road','wood'],
+  tip:'Bridges need a <b>road</b> for the car to drive on. Connect the red anchors on each cliff!',
+  hint:'Drag Road pieces from the left anchor to the right anchor. Add wood beams underneath for support.',
+  solution:[...deck(4),...warren(4,'wood'),seg(0,-1,1,-1,'wood'),seg(3,-1,4,-1,'wood')]},
+ {name:'Triangle Power',span:6,anchors:[[0,0],[6,0],[0,-2],[6,-2]],minY:-3,maxY:2,vehicle:'car',mats:['road','wood'],
+  tip:'<b>Triangles are the strongest shape!</b> A square can be squashed into a diamond, but a triangle can’t change shape without breaking a side.',
+  hint:'Build a zig-zag of wood beams under the road: down, up, down, up… Each zig-zag makes triangles.',
+  solution:[...deck(6),...warren(6,'wood'),seg(0,-2,1,-1,'wood'),seg(6,-2,5,-1,'wood')]},
+ {name:'Truck Stop',span:6,anchors:[[0,0],[6,0],[0,-1],[6,-1]],minY:-3,maxY:2,vehicle:'truck',mats:['road','wood','steel'],
+  tip:'A truck is almost three times heavier than a car. <b>Steel</b> is stronger than wood, but costs more. Use it only where the stress is highest!',
+  hint:'Use a zig-zag truss under the road. Steel diagonals near the cliffs carry the most force.',
+  solution:[...deck(6),...warren(6,'steel'),seg(0,-1,1,-1,'wood'),seg(6,-1,5,-1,'wood')]},
+ {name:'Over the Top',span:8,anchors:[[0,0],[8,0]],minY:0,maxY:3,vehicle:'car',mats:['road','wood','steel'],
+  tip:'No anchors below the road this time! A <b>truss above the road</b> works too — like many old railway bridges.',
+  hint:'Build the zig-zag triangles above the road instead of below it.',
+  solution:[...deck(8),...warren(8,'wood',1,'steel')]},
+ {name:'Hanging Around',span:10,anchors:[[0,0],[10,0],[0,4],[10,4]],minY:-1,maxY:4,vehicle:'truck',mats:['road','wood','steel','cable'],
+  tip:'<b>Cables</b> are cheap and very strong when pulled (tension), but go floppy when pushed. A <b>cable-stayed bridge</b> holds the road up with straight cables from tall towers.',
+  hint:'Run straight cables from each tall anchor down to joints on the road, like a fan.',
+  solution:[...deck(10),seg(0,4,2,0,'cable'),seg(0,4,4,0,'cable'),seg(10,4,8,0,'cable'),seg(10,4,6,0,'cable')]},
+ {name:'Pier Pressure',span:12,anchors:[[0,0],[12,0],[0,-1],[12,-1],[6,-2]],minY:-3,maxY:2,vehicle:'truck',mats:['road','wood','steel','cable'],
+  tip:'A <b>pier</b> in the middle of the river splits one long bridge into two short ones. Short spans are much stronger!',
+  hint:'Connect your truss to the pier anchor in the middle so it holds up the center of the bridge.',
+  solution:[...deck(12),...warren(12,'steel',-1,'wood'),seg(0,-1,1,-1,'wood'),seg(12,-1,11,-1,'wood'),seg(5,-1,6,-2,'steel'),seg(7,-1,6,-2,'steel'),seg(6,0,6,-2,'steel')]},
+ {name:'Penny Pincher',tight:1.06,span:8,anchors:[[0,0],[8,0],[0,-2],[8,-2]],minY:-3,maxY:2,vehicle:'car',mats:['road','wood','steel','cable'],
+  tip:'Engineers must build bridges that are safe <b>and</b> affordable. Every beam costs money — don’t waste any!',
+  hint:'Long 2-tile road pieces are cheaper than many short ones. One zig-zag truss is enough.',
+  solution:[...deck(8),...warren(8,'wood'),seg(0,-2,1,-1,'wood'),seg(8,-2,7,-1,'wood')]},
+ {name:'Big Yellow Bus',span:10,anchors:[[0,0],[10,0],[0,-2],[10,-2],[0,3],[10,3]],minY:-3,maxY:3,vehicle:'bus',mats:['road','wood','steel','cable'],
+  tip:'The school bus is the heaviest vehicle yet! Mix materials: trusses for stiffness, cables for extra lift.',
+  hint:'Steel truss under the road, plus cables from the high anchors to the deck to help hold the middle.',
+  solution:[...deck(10),...warren(10,'steel'),seg(0,-2,1,-1,'wood'),seg(10,-2,9,-1,'wood'),seg(0,3,2,0,'cable'),seg(0,3,4,0,'cable'),seg(10,3,8,0,'cable'),seg(10,3,6,0,'cable')]},
+ {name:'Grand Canyon',span:14,anchors:[[0,0],[14,0],[0,-2],[14,-2],[0,4],[14,4],[7,-3]],minY:-3,maxY:4,vehicle:'truck',mats:['road','wood','steel','cable'],
+  tip:'A huge canyon, a heavy truck, and every tool you’ve learned. Piers, trusses and cables — your choice, Engineer!',
+  hint:'Use the middle pier with a truss under the road, and add cables from the tall anchors if you need more support.',
+  solution:[...deck(14),...warren(14,'steel'),seg(0,-2,1,-1,'wood'),seg(14,-2,13,-1,'wood'),seg(5,-1,7,-3,'steel'),seg(9,-1,7,-3,'steel'),seg(7,-1,7,-3,'steel'),seg(0,4,2,0,'cable'),seg(14,4,12,0,'cable')]},
+ {name:'Twin Pier Express',tight:1.08,span:18,anchors:[[0,0],[18,0],[0,-1],[18,-1],[6,-2],[12,-2]],minY:-3,maxY:2,vehicle:'bus',mats:['road','wood','steel'],
+  tip:'Two piers divide a long crossing into three shorter spans. Connect the truss to <b>both piers</b> to share the bus’s weight.',
+  hint:'Build a steel zig-zag under the road, use wood along its lower edge, and connect the truss and road to each pier.',
+  solution:[...deck(18),...warren(18,'steel',-1,'wood'),seg(0,-1,1,-1,'wood'),seg(18,-1,17,-1,'wood'),...[6,12].flatMap(x=>[seg(x-1,-1,x,-2,'steel'),seg(x+1,-1,x,-2,'steel'),seg(x,0,x,-2,'steel')])]},
+ {name:'Highline Busway',tight:1.08,span:12,anchors:[[0,0],[12,0],[0,4],[12,4]],minY:0,maxY:4,vehicle:'bus',mats:['road','wood','steel','cable'],
+  tip:'There is no room to build below the road. Combine an <b>overhead truss</b> with cables from the tall anchors.',
+  hint:'Build steel triangles above the deck, join their tops with wood, then run cables from each high anchor to the nearby road joints.',
+  solution:[...deck(12),...warren(12,'steel',1,'wood'),seg(0,4,2,0,'cable'),seg(0,4,4,0,'cable'),seg(12,4,10,0,'cable'),seg(12,4,8,0,'cable')]},
+ {name:'Timber and Tension',tight:1.08,span:12,anchors:[[0,0],[12,0],[0,-1],[12,-1],[6,-2],[0,3],[12,3]],minY:-3,maxY:3,vehicle:'truck',mats:['road','wood','cable'],
+  tip:'There is <b>no steel</b> available. Use a pier, wood triangles and tension cables together to support the truck.',
+  hint:'Build wood triangles below the road and connect them to the central pier. Add cables from each tall anchor to the road.',
+  solution:[...deck(12),...warren(12,'wood'),seg(0,-1,1,-1,'wood'),seg(12,-1,11,-1,'wood'),seg(5,-1,6,-2,'wood'),seg(7,-1,6,-2,'wood'),seg(6,0,6,-2,'wood'),seg(0,3,2,0,'cable'),seg(0,3,4,0,'cable'),seg(12,3,10,0,'cable'),seg(12,3,8,0,'cable')]},
+ {name:'One-Sided Canyon',tight:1.07,span:16,anchors:[[0,0],[16,0],[0,-2],[16,-2],[0,4],[12,-2]],minY:-3,maxY:4,vehicle:'bus',mats:['road','wood','steel','cable'],
+  tip:'The tower and pier are on different sides! An <b>asymmetric</b> bridge needs different support arrangements on each half.',
+  hint:'Support the left side with cables from the high anchor. Brace the right side to the off-centre pier and add a steel truss.',
+  solution:[...deck(16),...warren(16,'steel'),seg(0,-2,1,-1,'wood'),seg(16,-2,15,-1,'wood'),seg(11,-1,12,-2,'steel'),seg(13,-1,12,-2,'steel'),seg(12,0,12,-2,'steel'),seg(0,4,2,0,'cable'),seg(0,4,4,0,'cable')]},
+ {name:'Cable-Only Crossing',tight:1.06,span:12,anchors:[[0,0],[12,0],[0,2],[12,2]],minY:0,maxY:2,vehicle:'bus',mats:['road','cable'],
+  tip:'No beams or piers! Cables can only pull, so use enough stays on both sides to hold the road up under a bus.',
+  hint:'Connect both high anchors to several deck joints. Long cables can reach the centre; shorter stays support the outside.',
+  solution:[...deck(12),seg(0,2,2,0,'cable'),seg(0,2,4,0,'cable'),seg(0,2,6,0,'cable'),seg(12,2,10,0,'cable'),seg(12,2,8,0,'cable'),seg(12,2,6,0,'cable')]},
+ {name:'Chief Engineer’s Crossing',tight:1.06,span:20,anchors:[[0,0],[20,0],[0,-1],[20,-1],[6,-2],[14,-2],[0,4],[20,4]],minY:-3,maxY:4,vehicle:'bus',mats:['road','wood','steel','cable'],
+  tip:'This crossing combines a long span, a heavy bus and a tight budget. Use <b>piers, trusses and cables</b> where they help most.',
+  hint:'Divide the crossing at both piers, brace the road with triangles, and add stays from the tall anchors. Watch the stress colours to refine your design.',
+  solution:[...deck(20),...warren(20,'steel',-1,'wood'),seg(0,-1,1,-1,'wood'),seg(20,-1,19,-1,'wood'),...[6,14].flatMap(x=>[seg(x-1,-1,x,-2,'steel'),seg(x+1,-1,x,-2,'steel'),seg(x,0,x,-2,'steel')]),seg(0,4,2,0,'cable'),seg(0,4,4,0,'cable'),seg(20,4,18,0,'cable'),seg(20,4,16,0,'cable')]},
+ {name:'Steel Skyway',tight:1.04,span:14,anchors:[[0,0],[14,0],[6,0]],minY:0,maxY:2,vehicle:'bus',mats:['road','steel'],
+  tip:'No room to build below the road and no cables. Use the off-centre pier and a <b>steel truss above the deck</b> for the bus.',
+  hint:'Connect the road to the pier, make a continuous row of steel triangles above it, and join their tops with steel beams.',
+  solution:[...deck(14),...warren(14,'steel',1)]},
+ {name:'Timber Freight Line',tight:1.05,span:14,anchors:[[0,0],[14,0],[0,-1],[14,-1],[4,-2],[10,-2]],minY:-3,maxY:1,vehicle:'truck',mats:['road','wood'],
+  tip:'Transport a truck across a long river using only <b>wood and two piers</b>. Triangles above and below share the load.',
+  hint:'Build wooden trusses above and below the road. Connect the lower truss and road to each pier with short wooden braces.',
+  solution:[...deck(14),...warren(14,'wood'),...warren(14,'wood',1),seg(0,-1,1,-1,'wood'),seg(14,-1,13,-1,'wood'),...[4,10].flatMap(x=>pierBraces(x,'wood'))]},
+ {name:'Uneven River Piers',tight:1.04,span:18,anchors:[[0,0],[18,0],[0,-1],[18,-1],[6,-2],[14,-2]],minY:-3,maxY:2,vehicle:'bus',mats:['road','wood','steel'],
+  tip:'The piers divide the river into <b>unequal spans</b>. The longer section needs just as much attention as the shorter ones.',
+  hint:'Run a steel zig-zag with a wooden lower chord across the bridge, then connect it to both piers.',
+  solution:[...deck(18),...warren(18,'steel',-1,'wood'),seg(0,-1,1,-1,'wood'),seg(18,-1,17,-1,'wood'),...[6,14].flatMap(x=>pierBraces(x,'steel'))]},
+ {name:'Long Cable Gap',tight:1.04,span:14,anchors:[[0,0],[14,0],[0,2],[14,2],[6,0],[8,0]],minY:0,maxY:2,vehicle:'bus',mats:['road','cable'],
+  tip:'A longer <b>cable-only bridge</b> leaves a gap between the longest stays. Two piers support the road in the middle.',
+  hint:'Connect the road to both central piers. From each high anchor run cables to the deck joints 2, 4 and 6 metres away.',
+  solution:[...deck(14),...[2,4,6].flatMap(x=>[seg(0,2,x,0,'cable'),seg(14,2,14-x,0,'cable')])]},
+ {name:'West Bank Tower',tight:1.04,span:16,anchors:[[0,0],[16,0],[0,-2],[16,-2],[0,4],[10,-2]],minY:-3,maxY:4,vehicle:'bus',mats:['road','wood','steel','cable'],
+  tip:'Only the west bank has a tower. Balance its cable stays with a steel truss and a pier closer to the opposite bank.',
+  hint:'Support the left-hand deck with cables. Connect the steel truss to the off-centre pier near the right.',
+  solution:[...deck(16),...warren(16,'steel'),seg(0,-2,1,-1,'wood'),seg(16,-2,15,-1,'wood'),...pierBraces(10,'steel'),seg(0,4,2,0,'cable'),seg(0,4,4,0,'cable')]},
+ {name:'Low Clearance Route',tight:1.04,span:18,anchors:[[0,0],[18,0],[0,-1],[18,-1],[4,-2],[10,-2],[14,-2]],minY:-3,maxY:1,vehicle:'bus',mats:['road','wood','steel'],
+  tip:'A low clearance leaves little room above the deck. Use the three unevenly spaced piers to support a truss underneath.',
+  hint:'Place steel triangles under the road and a wooden lower chord. Brace each pier up to the deck and adjacent truss joints.',
+  solution:[...deck(18),...warren(18,'steel',-1,'wood'),seg(0,-1,1,-1,'wood'),seg(18,-1,17,-1,'wood'),...[4,10,14].flatMap(x=>pierBraces(x,'steel'))]},
+ {name:'Timber School Run',tight:1.04,span:18,anchors:[[0,0],[18,0],[0,-1],[18,-1],[4,-2],[8,-2],[12,-2],[16,-2],[0,3],[18,3]],minY:-3,maxY:3,vehicle:'bus',mats:['road','wood','cable'],
+  tip:'A bus must cross without steel. Combine <b>wooden triangles, four piers and cable stays</b> to share the load.',
+  hint:'Connect a wooden truss to all four piers, then add cables from the end towers to the nearby road joints.',
+  solution:[...deck(18),...warren(18,'wood'),seg(0,-1,1,-1,'wood'),seg(18,-1,17,-1,'wood'),...[4,8,12,16].flatMap(x=>pierBraces(x,'wood')),seg(0,3,2,0,'cable'),seg(0,3,4,0,'cable'),seg(18,3,16,0,'cable'),seg(18,3,14,0,'cable')]},
+ {name:'Steel on a Shoestring',tight:1.03,span:14,anchors:[[0,0],[14,0],[0,-1],[14,-1],[6,-2]],minY:-3,maxY:0,vehicle:'bus',mats:['road','steel'],
+  tip:'Use only steel below the road. The budget is tight, so make every triangle and pier connection count.',
+  hint:'Build a steel truss below the road and brace it to the off-centre pier. Check the stress colours for ways to save.',
+  solution:[...deck(14),...warren(14,'steel'),seg(0,-1,1,-1,'steel'),seg(14,-1,13,-1,'steel'),...pierBraces(6,'steel')]},
+ {name:'Three-Pier Expedition',tight:1.04,span:22,anchors:[[0,0],[22,0],[0,-1],[22,-1],[6,-2],[12,-2],[16,-2],[0,3],[22,4]],minY:-3,maxY:4,vehicle:'bus',mats:['road','wood','steel','cable'],
+  tip:'Cross a wide river with <b>three uneven piers</b> and towers of different heights. The two sides need different cable lengths.',
+  hint:'Use a mixed steel-and-wood truss, brace every pier, and add cable stays from each end tower.',
+  solution:[...deck(22),...warren(22,'steel',-1,'wood'),seg(0,-1,1,-1,'wood'),seg(22,-1,21,-1,'wood'),...[6,12,16].flatMap(x=>pierBraces(x,'steel')),seg(0,3,2,0,'cable'),seg(0,3,4,0,'cable'),seg(22,4,20,0,'cable'),seg(22,4,18,0,'cable')]},
+ {name:'Grandmaster Crossing',tight:1.03,span:24,anchors:[[0,0],[24,0],[0,-1],[24,-1],[8,-2],[16,-2],[0,4],[24,4]],minY:-3,maxY:4,vehicle:'bus',mats:['road','wood','steel','cable'],
+  tip:'The longest crossing yet: a heavy bus, two distant piers and a tight budget. Combine everything you have learned.',
+  hint:'Divide the span at the two piers. Build a truss across the deck and use cable stays near the towers to share the load.',
+  solution:[...deck(24),...warren(24,'steel',-1,'wood'),seg(0,-1,1,-1,'wood'),seg(24,-1,23,-1,'wood'),...[8,16].flatMap(x=>pierBraces(x,'steel')),seg(0,4,2,0,'cable'),seg(0,4,4,0,'cable'),seg(24,4,22,0,'cable'),seg(24,4,20,0,'cable')]}
+];
+const memberLen=m=>Math.hypot(m[2]-m[0],m[3]-m[1]);
+function designCost(members){let c=0;for(const m of members)c+=memberLen(m)*MATS[m[4]].cost;return Math.round(c)}
+// Budgets leave ~20% headroom over the reference design (Penny Pincher is tighter).
+for(const L of LEVELS)L.budget=Math.ceil(designCost(L.solution)*(L.tight||1.2)/50)*50;
+function createSim(level,members,vkey){
+ const L=typeof level==='number'?LEVELS[level]:level,V=VEHICLES[vkey||L.vehicle],nodes=[],map=new Map();
+ const isAnchor=(x,y)=>L.anchors.some(a=>a[0]===x&&a[1]===y);
+ const node=(x,y)=>{const k=x+','+y;if(map.has(k))return map.get(k);const n={x,y,px:x,py:y,vx:0,vy:0,m:0.05,w:0,fixed:isAnchor(x,y),gx:x,gy:y};nodes.push(n);map.set(k,nodes.length-1);return nodes.length-1};
+ const cons=members.map(m=>{const a=node(m[0],m[1]),b=node(m[2],m[3]),len=memberLen(m),M=MATS[m[4]];nodes[a].m+=M.mass*len/2;nodes[b].m+=M.mass*len/2;return {a,b,rest:len,mat:m[4],M,src:m,lambda:0,acc:0,force:0,stress:0,broken:false}});
+ for(const n of nodes)n.w=n.fixed?0:1/n.m;
+ const D=12,statics=[[-40,0,0,0],[0,0,0,-D],[L.span,-D,L.span,0],[L.span,0,L.span+40,0]];
+ const wheels=[0,1].map(i=>{const x=-6+i*V.wheelbase;return {x,y:V.r,px:x,py:V.r,vx:0,vy:0,w:2/V.mass,r:V.r,contact:false,spin:0}});
+ return {L,V,nodes,cons,statics,wheels,time:0,state:'running',sub:48,events:[],maxStress:0};
+}
+function solveDist(p,q,rest,alpha,h,tensionOnly){const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1e-9,C=d-rest;if(tensionOnly&&C<0)return 0;const ws=p.w+q.w;if(!ws)return 0;const at=alpha/(h*h),dl=-C/(ws+at),nx=dx/d,ny=dy/d;
+ p.x-=nx*dl*p.w;p.y-=ny*dl*p.w;q.x+=nx*dl*q.w;q.y+=ny*dl*q.w;return dl}
+function contact(wh,ax,ay,bx,by,pa,pb){const ex=bx-ax,ey=by-ay,l2=ex*ex+ey*ey||1e-9;let t=((wh.x-ax)*ex+(wh.y-ay)*ey)/l2;t=Math.max(0,Math.min(1,t));const cx=ax+ex*t,cy=ay+ey*t;let dx=wh.x-cx,dy=wh.y-cy,d=Math.hypot(dx,dy);if(d>=wh.r)return null;
+ if(d<1e-6){dx=-ey;dy=ex;d=Math.hypot(dx,dy)}const nx=dx/d,ny=dy/d,C=d-wh.r,wa=pa?pa.w*(1-t)*(1-t):0,wb=pb?pb.w*t*t:0,dl=-C/(wh.w+wa+wb);
+ wh.x+=nx*dl*wh.w;wh.y+=ny*dl*wh.w;if(pa){pa.x-=nx*dl*pa.w*(1-t);pa.y-=ny*dl*pa.w*(1-t)}if(pb){pb.x-=nx*dl*pb.w*t;pb.y-=ny*dl*pb.w*t}return [nx,ny]}
+function stepSim(s,dt){if(s.state!=='running'){s.events=[];return s}const n=s.sub,h=dt/n,{nodes,cons,wheels,V}=s;s.events=[];for(const c of cons)c.acc=0;
+ for(let k=0;k<n;k++){
+  const g=G*Math.min(1,.15+s.time*1.2);for(const p of nodes)if(p.w){p.vy-=g*h;p.px=p.x;p.py=p.y;p.x+=p.vx*h;p.y+=p.vy*h}
+  for(const p of wheels){p.vy-=G*h;p.px=p.x;p.py=p.y;p.x+=p.vx*h;p.y+=p.vy*h}
+  for(const c of cons){if(c.broken)continue;const dl=solveDist(nodes[c.a],nodes[c.b],c.rest,c.M.alpha,h,c.M.tension);c.acc+=-dl/(h*h)}
+  solveDist(wheels[0],wheels[1],V.wheelbase,0,h);
+  for(const wh of wheels){wh.contact=null;for(const st of s.statics){const r=contact(wh,st[0],st[1],st[2],st[3]);if(r)wh.contact=r}
+   for(const c of cons){if(c.broken||!c.M.road)continue;const a=nodes[c.a],b=nodes[c.b];const r=contact(wh,a.x,a.y,b.x,b.y,a,b);if(r)wh.contact=r}}
+  for(const p of nodes)if(p.w){p.vx=(p.x-p.px)/h;p.vy=(p.y-p.py)/h;const f=1-1.2*h;p.vx*=f;p.vy*=f}
+  for(const wh of wheels){wh.vx=(wh.x-wh.px)/h;wh.vy=(wh.y-wh.py)/h;if(wh.contact){const [nx,ny]=wh.contact,tx=ny,ty=-nx,vt=wh.vx*tx+wh.vy*ty,dv=Math.max(-8*h,Math.min(8*h,V.speed-vt));wh.vx+=tx*dv;wh.vy+=ty*dv}}
+ }
+ s.time+=dt;let mx=0;
+ for(const c of cons){if(c.broken)continue;c.force=c.acc/n;c.stress=Math.abs(c.force)/c.M.strength;if(c.stress>1){c.broken=true;s.events.push({type:'break',c})}else mx=Math.max(mx,c.stress)}
+ s.maxStress=Math.max(s.maxStress*.98,mx);
+ for(const wh of wheels)wh.spin+=(wh.x-(wh.lx??wh.x))/wh.r,wh.lx=wh.x;
+ if(Math.min(wheels[0].x,wheels[1].x)>s.L.span+2.5){s.state='won';s.events.push({type:'won'})}
+ else if(wheels.some(w=>w.y<-2.5)){s.state='fell';s.events.push({type:'fell'})}
+ else if(s.time>40){s.state='stuck';s.events.push({type:'stuck'})}
+ return s}
+
+// ===== Bridge members, vehicles, effects, camera =====
+const bridgeGroup=new THREE.Group();scene.add(bridgeGroup);
+const X=(gx)=>gx-level().span/2;
+function memberMesh(mat,len){const g=new THREE.Group(),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=!gfxLow;o.receiveShadow=true;g.add(o);return o};
+ if(mat==='road'){add(new THREE.BoxGeometry(len+.06,.16,2*FZ+.2),M.road,0,-.08,0);add(new THREE.BoxGeometry(len*.45,.02,.09),M.line,0,.01,0);for(const z of [-FZ,FZ])add(new THREE.BoxGeometry(len,.24,.12),M.girder,0,-.2,z);for(const z of [-FZ-.08,FZ+.08])add(new THREE.BoxGeometry(len,.12,.06),M.girder,0,.08,z)}
+ else if(mat==='cable'){for(const z of [-FZ,FZ]){const c=add(new THREE.CylinderGeometry(.035,.035,len,6),M.cable,0,0,z);c.rotation.z=Math.PI/2}}
+ else{const th=mat==='steel'?.17:.15;for(const z of [-FZ,FZ])add(new THREE.BoxGeometry(len,th,.13),M[mat],0,0,z);if(mat==='steel')for(const z of [-FZ,FZ])add(new THREE.BoxGeometry(len,.04,.22),M.steel,0,th/2,z)}
+ return g}
+function placeMember(g,x1,y1,x2,y2){g.position.set(X((x1+x2)/2),(y1+y2)/2,0);g.rotation.z=Math.atan2(y2-y1,x2-x1)}
+let editMeshes=[];
+function buildEditBridge(design){bridgeGroup.clear();editMeshes=[];const nodes=new Map();
+ for(const m of design){const g=memberMesh(m[4],memberLen(m));placeMember(g,...m);bridgeGroup.add(g);editMeshes.push(g);for(const k of [[m[0],m[1],m[4]],[m[2],m[3],m[4]]]){const key=k[0]+','+k[1];const v=nodes.get(key)||{x:k[0],y:k[1],road:false};v.road=v.road||k[2]==='road';nodes.set(key,v)}}
+ for(const v of nodes.values())bridgeGroup.add(jointMesh(v));}
+const boltGeo=new THREE.CylinderGeometry(.11,.11,.2,8);boltGeo.rotateX(Math.PI/2);const braceGeo=new THREE.BoxGeometry(.06,.06,2*FZ);
+function jointMesh(v){const g=new THREE.Group();for(const z of [-FZ,FZ]){const b=new THREE.Mesh(boltGeo,M.bolt);b.position.z=z;g.add(b)}if(!v.road){const br=new THREE.Mesh(braceGeo,M.bolt);g.add(br)}g.position.set(X(v.x),v.y,0);g.userData.key=v.x+','+v.y;return g}
+// Live simulation visuals: one cloned material set per member so stress colours are individual.
+let simVis=null;const cGreen=new THREE.Color(0x3ad16b),cYel=new THREE.Color(0xffd23f),cRed=new THREE.Color(0xff3b30);
+function stressColor(s,out){s=Math.min(1,s);return s<.5?out.copy(cGreen).lerp(cYel,s*2):out.copy(cYel).lerp(cRed,(s-.5)*2)}
+function buildSimVisual(sim){bridgeGroup.clear();const members=sim.cons.map(c=>{const g=memberMesh(c.mat,c.rest);const mats=new Map();g.traverse(o=>{if(o.isMesh&&o.material!==M.line){if(!mats.has(o.material))mats.set(o.material,o.material.clone());o.material=mats.get(o.material)}});
+  bridgeGroup.add(g);return {g,mats:[...mats.values()],base:[...mats.values()].map(m=>m.color.clone())}});
+ const joints=sim.nodes.map((n,i)=>{const road=sim.cons.some(c=>c.M.road&&(c.a===i||c.b===i));const j=jointMesh({x:n.gx,y:n.gy,road});bridgeGroup.add(j);return j});
+ simVis={members,joints,veh:makeVehicle(sim.L.vehicle,sim.V)};bridgeGroup.add(simVis.veh)}
+const tmpC=new THREE.Color();
+function updateSimVisual(sim,showStress){const off=sim.L.span/2;sim.cons.forEach((c,i)=>{const v=simVis.members[i];if(c.broken){if(v.g.visible){v.g.visible=false;spawnDebris(sim,c,v)}return}
+  const a=sim.nodes[c.a],b=sim.nodes[c.b];v.g.position.set((a.x+b.x)/2-off,(a.y+b.y)/2,0);v.g.rotation.z=Math.atan2(b.y-a.y,b.x-a.x);v.g.scale.x=Math.hypot(b.x-a.x,b.y-a.y)/c.rest;
+  v.sm=Math.max(c.stress,(v.sm||0)*.9);v.mats.forEach((m,k)=>{if(showStress){stressColor(v.sm,tmpC);m.color.copy(v.base[k]).lerp(tmpC,.75);m.emissive.copy(tmpC).multiplyScalar(v.sm>.75?.35*(v.sm-.75)*4:0)}})});
+ sim.nodes.forEach((n,i)=>simVis.joints[i].position.set(n.x-off,n.y,0));
+ const [w0,w1]=sim.wheels,veh=simVis.veh;veh.position.set((w0.x+w1.x)/2-off,(w0.y+w1.y)/2,0);veh.rotation.z=Math.atan2(w1.y-w0.y,w1.x-w0.x);for(const w of veh.userData.wheels)w.rotation.z=-(w.userData.back?w0.spin:w1.spin)}
+// Vehicles: built facing +x with the wheel centres at y=0.
+function makeVehicle(key,V){const g=new THREE.Group(),wb=V.wheelbase,r=V.r,add=(geo,m,x,y,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=!gfxLow;g.add(o);return o};
+ const paint=c=>new THREE.MeshStandardMaterial({color:c,metalness:.35,roughness:.35}),glass=new THREE.MeshStandardMaterial({color:0x223344,metalness:.6,roughness:.1}),dark=new THREE.MeshStandardMaterial({color:0x222222,roughness:.7}),lamp=new THREE.MeshStandardMaterial({color:0xfff6c0,emissive:0xffee88,emissiveIntensity:1.2});
+ if(key==='car'){const b=paint(0xe63946);add(new THREE.BoxGeometry(wb+1.1,.42,1.5),b,0,r*.6);add(new THREE.BoxGeometry(wb*.75,.42,1.32),glass,-.1,r*.6+.4);add(new THREE.BoxGeometry(wb*.6,.06,1.36),b,-.1,r*.6+.62);add(new THREE.BoxGeometry(.06,.12,.3),lamp,wb/2+.56,r*.6+.05,.5);add(new THREE.BoxGeometry(.06,.12,.3),lamp,wb/2+.56,r*.6+.05,-.5)}
+ else if(key==='truck'){add(new THREE.BoxGeometry(1.1,1.0,1.6),paint(0x2a6fdb),wb/2+.15,r*.5+.55);add(new THREE.BoxGeometry(.06,.45,1.4),glass,wb/2+.71,r*.5+.75);add(new THREE.BoxGeometry(wb+.5,1.25,1.75),paint(0xf4a300),-.55,r*.5+.75);add(new THREE.BoxGeometry(wb+1.7,.18,1.3),dark,-.05,r*.3);add(new THREE.BoxGeometry(.06,.14,.3),lamp,wb/2+.72,r*.5+.2,.55);add(new THREE.BoxGeometry(.06,.14,.3),lamp,wb/2+.72,r*.5+.2,-.55)}
+ else{const y=paint(0xffc300);add(new THREE.BoxGeometry(wb+1.8,1.25,1.75),y,0,r*.5+.7);add(new THREE.BoxGeometry(wb+1.4,.4,1.78),glass,-.1,r*.5+.95);add(new THREE.BoxGeometry(wb+1.82,.08,1.77),dark,0,r*.5+.4);add(new THREE.BoxGeometry(.06,.5,1.5),glass,wb/2+.91,r*.5+.95);add(new THREE.BoxGeometry(.06,.14,.3),lamp,wb/2+.91,r*.5+.25,.6);add(new THREE.BoxGeometry(.06,.14,.3),lamp,wb/2+.91,r*.5+.25,-.6)}
+ const tire=new THREE.CylinderGeometry(r,r,.3,16);tire.rotateX(Math.PI/2);const hub=new THREE.CylinderGeometry(r*.5,r*.5,.32,8);hub.rotateX(Math.PI/2);const hm=new THREE.MeshStandardMaterial({color:0xcfd4da,metalness:.7,roughness:.3});g.userData.wheels=[];
+ for(const x of [-wb/2,wb/2])for(const z of [-.72,.72]){const w=new THREE.Group();w.add(new THREE.Mesh(tire,dark),new THREE.Mesh(hub,hm));const sp=new THREE.Mesh(new THREE.BoxGeometry(r*1.3,.08,.33),hm);w.add(sp);w.position.set(x,0,z);w.userData.back=x<0;w.children.forEach(c=>c.castShadow=!gfxLow);g.add(w);g.userData.wheels.push(w)}
+ return g}
+// Particles (sprites) and falling debris
+const sprTex=canvasTex(64,64,(x)=>{const gr=x.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'#fff');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64)});
+const parts=[];for(let i=0;i<160;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:sprTex,transparent:true,depthWrite:false}));s.visible=false;scene.add(s);parts.push({s,life:0})}let pi=0;
+function emit(pos,n,o){for(let i=0;i<n*(gfxLow?.5:1);i++){const p=parts[pi++%parts.length];p.s.visible=true;p.s.position.copy(pos);p.v=new THREE.Vector3((Math.random()-.5)*o.spread,Math.random()*o.up,(Math.random()-.5)*o.spread);p.life=p.max=o.life*(.6+Math.random()*.6);p.size=o.size;p.g=o.g??-6;p.s.material.color.set(o.color);p.s.material.opacity=1}}
+const debris=[];
+function spawnDebris(sim,c,v){const a=sim.nodes[c.a],b=sim.nodes[c.b],off=sim.L.span/2;const mid=new THREE.Vector3((a.x+b.x)/2-off,(a.y+b.y)/2,FZ);emit(mid,18,{spread:3,up:3,life:.6,size:.25,color:c.mat==='wood'?0xc49058:0xffc65c,g:-9});shake=Math.max(shake,.25);playSnap();
+ for(const half of [-1,1]){const g=memberMesh(c.mat,c.rest/2*.95);g.position.copy(v.g.position);g.rotation.copy(v.g.rotation);g.translateX(half*c.rest/4);scene.add(g);debris.push({g,v:new THREE.Vector3((a.vx+b.vx)/2+half*.6,(a.vy+b.vy)/2+1.2,0),w:(Math.random()-.5)*5,splashed:false})}}
+function updateFx(dt){for(const p of parts){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.s.visible=false;continue}p.v.y+=p.g*dt;p.s.position.addScaledVector(p.v,dt);const t=1-p.life/p.max;p.s.scale.setScalar(p.size*(1+t*1.5));p.s.material.opacity=1-t}
+ for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.v.y-=9.8*dt;d.g.position.addScaledVector(d.v,dt);d.g.rotation.z+=d.w*dt;if(!d.splashed&&d.g.position.y<WATER){d.splashed=true;emit(d.g.position.clone().setY(WATER),16,{spread:2.5,up:5,life:.9,size:.35,color:0xdff4ff,g:-10});d.v.multiplyScalar(.15)}if(d.g.position.y<FLOOR){scene.remove(d.g);debris.splice(i,1)}}
+ if(waterMesh){const p=waterMesh.geometry.attributes.position,b=waterMesh.userData.base,t=performance.now()/1000;for(let i=0;i<p.count;i++)p.array[i*3+1]=Math.sin(b[i*3]*1.3+t*1.6)*.07+Math.sin(b[i*3+2]*.9-t*1.1)*.06;p.needsUpdate=true;waterMesh.geometry.computeVertexNormals()}}
+function clearDebris(){for(const d of debris)scene.remove(d.g);debris.length=0;for(const p of parts){p.life=0;p.s.visible=false}}
+// Audio
+let muted=localStorage.getItem('bridgeMute')==='1',actx=null,master=null;function audio(){if(muted||document.hidden)return null;if(!actx)try{actx=new AudioContext();master=actx.createGain();master.connect(actx.destination)}catch(error){console.warn('Bridge audio unavailable:',error);return null}if(actx.state==='suspended')actx.resume().catch(error=>console.warn('Bridge audio could not resume:',error));return actx}
+function playSnap(){const a=audio();if(!a)return;const len=a.sampleRate*.25,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=900;g.gain.value=.5;s.buffer=buf;s.connect(f).connect(g).connect(master);s.start()}
+function playTune(win){const a=audio();if(!a)return;const notes=win?[523,659,784,1047]:[392,330,262];notes.forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type=win?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,a.currentTime+i*.14);g.gain.exponentialRampToValueAtTime(.18,a.currentTime+i*.14+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+i*.14+.3);o.connect(g).connect(master);o.start(a.currentTime+i*.14);o.stop(a.currentTime+i*.14+.32)})}
+let engine=null;function engineOn(on,mass=10){if(!on){if(engine){engine.o.stop();engine=null}return}const a=audio();if(!a)return;if(!engine){const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='sawtooth';o.frequency.value=40+40/Math.sqrt(mass);f.type='lowpass';f.frequency.value=300;g.gain.value=.04;o.connect(f).connect(g).connect(master);o.start();engine={o,g}}}
+// Camera framing
+let shake=0;const camTarget=new THREE.Vector3(),camPos=new THREE.Vector3();
+function frameCamera(){const L=level(),w=L.span+6,top=L.maxY+1.6,bot=Math.min(L.minY,-2)-1.6,h=(top-bot)*1.5,asp=innerWidth/innerHeight,t=Math.tan(THREE.MathUtils.degToRad(15));
+ const dist=Math.max(h/2/t,w/2/(t*asp))+FZ;const cy=(top+bot)/2-h*.13;camTarget.set(0,cy,0);camPos.set(-dist*.04,cy+dist*.11,dist);camera.aspect=asp;camera.updateProjectionMatrix()}
+function resize(){renderer.setSize(innerWidth,innerHeight);frameCamera()}
+addEventListener('resize',resize);
+
+// ===== Editor, UI and game flow =====
+let li=0,design=[],mode='edit',tool='road',undoStack=[],pending=null,drag=null,sim=null,acc=0,ghost=null,endTimer=0,hover=null;
+let stars=JSON.parse(localStorage.getItem('bridgeBuilderStars')||'[]'),unlockAll=false;
+const designs=new Map();
+function updateSound(){const button=$('soundBtn');button.textContent=muted?'Sound off':'Sound on';button.setAttribute('aria-pressed',String(!muted));if(master)master.gain.value=muted||document.hidden?0:1}
+updateSound();
+$('soundBtn').onclick=()=>{muted=!muted;localStorage.setItem('bridgeMute',muted?'1':'0');updateSound();if(muted)engineOn(false);else if(mode==='sim'&&sim?.state==='running')engineOn(true,sim.V.mass)};
+document.addEventListener('visibilitychange',()=>{updateSound();if(document.hidden)engineOn(false);else if(mode==='sim'&&sim?.state==='running')engineOn(true,sim.V.mass)});
+function level(){return LEVELS[li]}
+const FACTS=['The first iron bridge was built in England in 1779 — it is still standing!','A triangle is called a rigid shape: push on any corner and it keeps its form.','Some trucks weigh as much as 8 elephants. Bridges must be designed for the heaviest vehicle!','The Forth Bridge in Scotland uses giant steel trusses and opened in 1890.','Steel cables can be made from thousands of thin wires twisted together.','The Millau Viaduct in France is a cable-stayed bridge taller than the Eiffel Tower!','Engineers add a “safety factor” so bridges can carry much more than expected.','Bridges expand in summer heat — that’s why they have gaps called expansion joints.','The longest bridge in the world is over 160 km long, in China!'];
+const VICON={car:'🚗',truck:'🚚',bus:'🚌'};
+function msg(t,ms=2600){const m=$('msg');m.innerHTML=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',ms)}
+function isAnchor(x,y){return level().anchors.some(a=>a[0]===x&&a[1]===y)}
+function isJoint(x,y){return isAnchor(x,y)||design.some(m=>(m[0]===x&&m[1]===y)||(m[2]===x&&m[3]===y))}
+function inBounds(x,y){const L=level();return x>=0&&x<=L.span&&y>=L.minY&&y<=L.maxY}
+function save(){designs.set(li,JSON.stringify(design))}
+function changed(){save();buildEditBridge(design);updateCost();clearHover()}
+function updateCost(){const c=designCost(design),b=level().budget;$('cost').textContent=`$${c.toLocaleString()} / $${b.toLocaleString()}`;$('barFill').style.width=Math.min(100,c/b*100)+'%';$('budget').classList.toggle('over',c>b)}
+function same(m,a,b){return (m[0]===a.x&&m[1]===a.y&&m[2]===b.x&&m[3]===b.y)||(m[0]===b.x&&m[1]===b.y&&m[2]===a.x&&m[3]===a.y)}
+function tryAdd(a,b){if(a.x===b.x&&a.y===b.y)return false;const M0=MATS[tool],len=Math.hypot(b.x-a.x,b.y-a.y);
+ if(!inBounds(b.x,b.y)){msg('You can only build inside the dotted area.');return false}
+ if(len>M0.maxLen+1e-6){msg(`Too long! ${M0.label} pieces can be at most ${M0.maxLen.toFixed(1)} m. Add a joint in between.`);return false}
+ const i=design.findIndex(m=>same(m,a,b));undoStack.push(JSON.stringify(design));if(undoStack.length>80)undoStack.shift();
+ if(i>=0){if(design[i][4]===tool){undoStack.pop();return true}design[i][4]=tool}else design.push([a.x,a.y,b.x,b.y,tool]);changed();return true}
+function nearestMember(p,maxD=.35){let best=-1,bd=maxD;design.forEach((m,i)=>{const ex=m[2]-m[0],ey=m[3]-m[1],l2=ex*ex+ey*ey;let t=((p.x-m[0])*ex+(p.y-m[1])*ey)/l2;t=Math.max(0,Math.min(1,t));const d=Math.hypot(p.x-m[0]-ex*t,p.y-m[1]-ey*t);if(d<bd){bd=d;best=i}});return best}
+function removeMember(i){if(i<0)return;undoStack.push(JSON.stringify(design));design.splice(i,1);changed()}
+// Picking on the front truss plane
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),-FZ),hit=new THREE.Vector3();
+function worldAt(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);return ray.ray.intersectPlane(plane,hit)?{x:hit.x+level().span/2,y:hit.y}:null}
+const snap=p=>({x:Math.round(p.x),y:Math.round(p.y)});
+const pvMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,depthTest:false}),preview=new THREE.Mesh(new THREE.BoxGeometry(1,.14,.14),pvMat);preview.renderOrder=5;preview.visible=false;scene.add(preview);
+const ring=new THREE.Mesh(new THREE.RingGeometry(.16,.26,24),new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,depthTest:false}));ring.renderOrder=6;ring.visible=false;scene.add(ring);
+const hlMat=new THREE.MeshBasicMaterial({color:0xff4d6d,transparent:true,opacity:.8});
+function clearHover(){if(hover){hover.traverse(o=>{if(o.isMesh&&o.userData.m)o.material=o.userData.m});hover=null}}
+function setHover(i){const g=i>=0?editMeshes[i]:null;if(g===hover)return;clearHover();if(g){g.traverse(o=>{if(o.isMesh){o.userData.m=o.material;o.material=hlMat}});hover=g}}
+function showPreview(from,e){const p=worldAt(e);if(!p||!from){preview.visible=false;$('tag').style.display='none';return}const s=snap(p),len=Math.hypot(s.x-from.x,s.y-from.y),M0=MATS[tool],bad=len>M0.maxLen+1e-6||!inBounds(s.x,s.y);
+ preview.visible=len>0;preview.scale.set(len,1,1);preview.position.set(X((from.x+s.x)/2),(from.y+s.y)/2,FZ+.12);preview.rotation.z=Math.atan2(s.y-from.y,s.x-from.x);pvMat.color.set(bad?0xff3355:M0.color===0x4a4f57?0x9aa3ad:M0.color);
+ ring.visible=true;ring.position.set(X(s.x),s.y,FZ+.15);ring.material.color.set(bad?0xff3355:0xffd166);
+ const t=$('tag');t.style.display=len>0?'block':'none';t.className=bad?'bad':'';t.textContent=bad?(len>M0.maxLen?`Too long! max ${M0.maxLen.toFixed(1)} m`:'Outside build area'):`${M0.label} · ${len.toFixed(1)} m · $${Math.round(len*M0.cost)}`;t.style.left=e.clientX+16+'px';t.style.top=e.clientY-30+'px'}
+const cv=renderer.domElement;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{audio();if(mode!=='edit'||!$('overlay').classList.contains('hide'))return;const p=worldAt(e);if(!p)return;
+ if(e.button===2||tool==='erase'){removeMember(nearestMember(p));return}if(e.button!==0)return;const s=snap(p);
+ if(pending){if(s.x===pending.x&&s.y===pending.y){pending=null;preview.visible=false;ring.visible=false;$('tag').style.display='none';return}if(tryAdd(pending,s))pending=s;showPreview(pending,e);return}
+ if(!inBounds(s.x,s.y)||!isJoint(s.x,s.y)){msg('Start from a <span style="color:#d62839">red anchor</span> or a joint you already built!');return}
+ drag={from:s,moved:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(mode!=='edit')return;const p=worldAt(e);if(drag){const s=p&&snap(p);if(s&&(s.x!==drag.from.x||s.y!==drag.from.y))drag.moved=true;showPreview(drag.from,e)}else if(pending)showPreview(pending,e);
+ else{preview.visible=false;$('tag').style.display='none';const s=p&&snap(p);ring.visible=!!(s&&tool!=='erase'&&inBounds(s.x,s.y)&&isJoint(s.x,s.y));if(ring.visible){ring.position.set(X(s.x),s.y,FZ+.15);ring.material.color.set(0xffd166)}}
+ setHover(tool==='erase'&&p?nearestMember(p):-1)});
+cv.addEventListener('pointerup',e=>{if(!drag)return;const p=worldAt(e),s=p&&snap(p),from=drag.from;drag=null;
+ if(s&&(s.x!==from.x||s.y!==from.y)){tryAdd(from,s);preview.visible=false;ring.visible=false;$('tag').style.display='none'}else{pending=from;msg('Now tap a dot to place a piece. Keep tapping to chain pieces. Tap the joint again to stop.',3200)}});
+function cancelPending(){pending=null;drag=null;preview.visible=false;ring.visible=false;$('tag').style.display='none'}
+// Toolbar
+function renderTools(){const box=$('matBtns');box.innerHTML='';for(const k of level().mats){const M0=MATS[k],b=document.createElement('button');b.className='mat'+(tool===k?' sel':'');b.innerHTML=`<span class="ic">${M0.icon}</span>${M0.label}<span class="pr">$${M0.cost}/m · max ${M0.maxLen.toFixed(1)}m</span><span class="sw" style="background:#${M0.color.toString(16).padStart(6,'0')}"></span>`;b.onclick=()=>{tool=k;cancelPending();renderTools()};box.appendChild(b)}
+ $('erase').style.outline=tool==='erase'?'3px solid #ffd166':'none'}
+$('erase').onclick=()=>{tool=tool==='erase'?level().mats[0]:'erase';cancelPending();renderTools()};
+$('undo').onclick=()=>{if(mode!=='edit'||!undoStack.length)return;design=JSON.parse(undoStack.pop());changed()};
+$('clear').onclick=()=>{if(mode!=='edit'||!design.length)return;undoStack.push(JSON.stringify(design));design=[];changed();msg('Cleared! Press Undo to bring it back.')};
+$('go').onclick=()=>mode==='edit'?startTest():toEdit();
+$('hintBtn').onclick=()=>showHint();$('lvlBtn').onclick=()=>showLevels();
+const GFX=['auto','high','low'];$('gfxBtn').textContent='⚙️ '+gfxMode[0].toUpperCase()+gfxMode.slice(1)+(gfxMode==='auto'?(gfxLow?' (low)':' (high)'):'');
+$('gfxBtn').onclick=()=>{gfxMode=GFX[(GFX.indexOf(gfxMode)+1)%3];localStorage.setItem('bridgeGfx',gfxMode);location.reload()};
+addEventListener('keydown',e=>{if(e.key==='Escape')cancelPending();if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}if(e.key===' '&&$('overlay').classList.contains('hide')){e.preventDefault();$('go').click()}
+ const n=+e.key;if(n>=1&&n<=level().mats.length&&mode==='edit'){tool=level().mats[n-1];cancelPending();renderTools()}if(e.key==='e'&&mode==='edit')$('erase').click()});
+
+// ===== Test drive, results, cards, loop =====
+function startTest(){if(!design.length){msg('Build a bridge first! Start by dragging Road from the left anchor.');return}if(!design.some(m=>m[4]==='road')){msg('Your bridge needs Road pieces so the vehicle can drive across!');return}
+ cancelPending();clearHover();setGhost(false);mode='sim';sim=createSim(li,design);acc=0;buildSimVisual(sim);updateSimVisual(sim,true);gridPts.visible=false;anchorMarks.forEach(m=>m.visible=false);
+ $('go').textContent='✏️ Edit Bridge';$('go').classList.add('stop');$('tools').classList.add('sim');$('legend').style.display='block';$('help').style.visibility='hidden';engineOn(true,sim.V.mass)}
+function toEdit(){mode='edit';sim=null;clearTimeout(endTimer);clearDebris();engineOn(false);buildEditBridge(design);gridPts.visible=true;anchorMarks.forEach(m=>m.visible=true);
+ $('go').textContent='▶ Test Drive';$('go').classList.remove('stop');$('tools').classList.remove('sim');$('legend').style.display='none';$('help').style.visibility='';hideCard()}
+function earnedStars(){const c=designCost(design),L=level(),ref=designCost(L.solution);return c>L.budget?1:c<=Math.max(ref*1.06,L.budget*.85)?3:2}
+function onSimEvent(ev){if(ev.type==='won'){engineOn(false);playTune(true);for(let i=0;i<5;i++)setTimeout(()=>emit(new THREE.Vector3(X(level().span+3.2),3.2,0),30,{spread:6,up:6,life:1.4,size:.22,color:[0xff595e,0xffca3a,0x8ac926,0x1982c4,0x6a4c93][i],g:-5}),i*180);
+  endTimer=setTimeout(()=>{const e=earnedStars();stars[li]=Math.max(stars[li]||0,e);localStorage.setItem('bridgeBuilderStars',JSON.stringify(stars));showWin(e)},1500)}
+ else if(ev.type==='fell'||ev.type==='stuck'){engineOn(false);playTune(false);const broke=sim.cons.filter(c=>c.broken).length;endTimer=setTimeout(()=>showFail(ev.type,broke),ev.type==='fell'?1800:200)}}
+function showCard(html,wide){$('card').className='card'+(wide?' wide':'');$('card').innerHTML=html;$('overlay').classList.remove('hide')}
+function hideCard(){$('overlay').classList.add('hide')}
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function showWin(e){const c=designCost(design),L=level(),peak=Math.round(Math.min(1,sim?sim.cons.filter(x=>!x.broken).reduce((m,x)=>Math.max(m,x.stress),0):0)*100);
+ showCard(`<h2>🎉 The ${VEHICLES[L.vehicle].label.toLowerCase()} made it across!</h2><div class="big">${starStr(e)}</div><div class="stats"><div>Cost $${c.toLocaleString()} / $${L.budget.toLocaleString()}</div><div>Pieces: ${design.length}</div></div>
+  <p class="sub">${c>L.budget?'Over budget! Make it cheaper for more stars.':e<3?'Can you build it even cheaper for ★★★?':'Super efficient engineering!'}</p><div class="lesson">🧠 <b>Did you know?</b> ${FACTS[li%FACTS.length]}</div>
+  ${li<LEVELS.length-1?'<button id="next">Next bridge ▶</button>':'<p><b>You finished every bridge, Chief Engineer! 🏆</b></p>'}<button class="sec" id="again">Improve design</button><button class="sec" id="lv">Levels</button>`);
+ if($('next'))$('next').onclick=()=>loadLevel(li+1);$('again').onclick=toEdit;$('lv').onclick=showLevels}
+function showFail(type,broke){const why=type==='stuck'?'The vehicle got stuck. Is the road too steep, or is there a gap?':broke?`💥 ${broke} piece${broke>1?'s':''} snapped! The red parts were carrying too much force.`:'The vehicle fell! Make sure the road connects both cliffs with no gaps.';
+ const tip=broke?'Try adding <b>triangles</b>, using a <b>stronger material</b> where it turned red, or adding supports to the anchors.':'Road pieces must join end-to-end from one red anchor to the other.';
+ showCard(`<h2>Oops! Back to the drawing board</h2><p>${why}</p><div class="lesson">🔧 ${tip}</div><button id="fix">✏️ Fix my bridge</button><button class="sec" id="hint2">💡 Hint</button>`);$('fix').onclick=toEdit;$('hint2').onclick=()=>{toEdit();showHint()}}
+function showHint(){showCard(`<h2>💡 Engineer’s hint</h2><div class="lesson">${level().hint}</div><button id="gh">👻 Show ghost outline</button><button class="sec" id="ok">Got it</button>`);$('gh').onclick=()=>{hideCard();setGhost(true)};$('ok').onclick=hideCard}
+function setGhost(on){if(ghost){scene.remove(ghost);ghost=null}if(!on)return;const pts=[];for(const m of level().solution)pts.push(X(m[0]),m[1],FZ+.2,X(m[2]),m[3],FZ+.2);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+ ghost=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x9bf6ff,transparent:true,opacity:.85,depthTest:false}));ghost.renderOrder=4;scene.add(ghost);msg('Follow the glowing outline. It disappears when you test.',3500)}
+function showIntro(){const L=level(),V=VEHICLES[L.vehicle];showCard(`<h2>Bridge ${li+1}: ${L.name}</h2><p class="sub">Get the <b>${VICON[L.vehicle]} ${V.label}</b> across a <b>${L.span} m</b> gap · Budget <b>$${L.budget.toLocaleString()}</b></p><div class="lesson">📘 ${L.tip}</div>
+ <div class="mats">${L.mats.map(k=>`<div>${MATS[k].icon} ${MATS[k].label}: $${MATS[k].cost}/m, ${k==='cable'?'pull only':'strength '+MATS[k].strength}</div>`).join('')}</div><button id="b">Start building 🔨</button><button class="sec" id="lv">Levels</button>`);$('b').onclick=hideCard;$('lv').onclick=showLevels}
+function showLevels(){let h='<h2>🗺️ Choose a bridge</h2><p class="sub">Finish a bridge to unlock the next one.</p><div class="levels">';LEVELS.forEach((L,i)=>{const ok=unlockAll||i===0||(stars[i-1]||0)>0;h+=`<button class="lv" data-i="${i}" ${ok?'':'disabled'}><div class="n">${ok?i+1:'🔒'}</div>${L.name}<div>${VICON[L.vehicle]}</div><div class="s">${starStr(stars[i]||0)}</div></button>`});
+ showCard(h+'</div><button class="sec" id="cl">Close</button>',true);$('card').querySelectorAll('.lv').forEach(b=>b.onclick=()=>loadLevel(+b.dataset.i));$('cl').onclick=hideCard}
+function showTitle(){const next=Math.min(LEVELS.length-1,stars.filter(s=>s>0).length);showCard(`<h1>🌉 Bridge Builder Junior</h1><p class="sub">Design bridges with roads, beams and cables. Then watch real physics test them with cars, trucks and buses!</p>
+ <div class="lesson">🔺 Learn why <b>triangles</b> are strong, how <b>tension</b> and <b>compression</b> work, and how engineers balance <b>strength and cost</b>.</div><button id="play">${next?'Continue':'Play'} ▶</button><button class="sec" id="lv">Levels</button>`);$('play').onclick=()=>loadLevel(next);$('lv').onclick=showLevels}
+function loadLevel(i,intro=true){if(mode==='sim')toEdit();li=i;cancelPending();setGhost(false);undoStack=[];design=JSON.parse(designs.get(i)||'[]');
+ const L=level();if(!L.mats.includes(tool))tool=L.mats[0];buildLevelScene(L);changed();renderTools();frameCamera();camera.position.copy(camPos);camera.lookAt(camTarget);
+ $('title').innerHTML=`Bridge ${i+1}: ${L.name}<small>${VICON[L.vehicle]} ${VEHICLES[L.vehicle].label} · ${L.span} m gap</small>`;if(intro)showIntro();else hideCard()}
+// Frame loop
+const clock=new THREE.Clock();
+function fallVehicle(dt){for(const w of sim.wheels){if(w.y<=WATER+.1){continue}w.vy-=9.8*dt;w.vx*=.995;w.x+=w.vx*dt;w.y+=w.vy*dt;if(w.y<=WATER+.1){w.y=WATER+.1;w.vx=w.vy=0;emit(new THREE.Vector3(X(w.x),WATER+.2,0),18,{spread:1.6,up:4,life:1,size:.3,color:0xdff4ff,g:-9});if(!sim.splashed){sim.splashed=1;shake=.12;playSnap()}}}}
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ if(mode==='sim'&&sim){acc+=dt;let n=0;while(acc>=1/60&&n<4){stepSim(sim,1/60);for(const ev of sim.events)onSimEvent(ev);acc-=1/60;n++}if(sim.state==='fell')fallVehicle(dt);updateSimVisual(sim,true);
+  for(const w of sim.wheels)if(w.contact&&(w.x<0||w.x>sim.L.span)&&Math.random()<.25)emit(new THREE.Vector3(X(w.x)-.3,w.y-w.r+.05,(Math.random()-.5)*1.4),1,{spread:.6,up:.8,life:.7,size:.35,color:0xc9b48f,g:-.5});
+  if(engine)engine.o.frequency.value=40+Math.abs(sim.wheels[0].vx)*12}
+ else anchorMarks.forEach((m,i)=>m.scale.setScalar(1+Math.sin(t*4+i)*.15));
+ updateFx(dt);shake*=Math.pow(.02,dt);camera.position.lerp(camPos,1-Math.pow(.001,dt));camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;camera.lookAt(camTarget);renderer.render(scene,camera)}
+resize();loadLevel(0,false);showTitle();frame();
+window.__game={gridToScreen(gx,gy){const v=new THREE.Vector3(X(gx),gy,FZ).project(camera);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}},get mode(){return mode},get level(){return li+1},get simState(){return sim?sim.state:null},get design(){return JSON.parse(JSON.stringify(design))},get cost(){return designCost(design)},get budget(){return level().budget},
+ get solutions(){return LEVELS.map(L=>L.solution.map(m=>[...m]))},get stars(){return [...stars]},get broken(){return sim?sim.cons.filter(c=>c.broken).length:0},
+ loadLevel:n=>loadLevel(n-1,false),setDesign:d=>{design=d.map(m=>[...m]);changed()},test:()=>startTest(),edit:()=>toEdit(),unlockAll:(on=true)=>{unlockAll=on},
+ fastForward:(sec)=>{if(!sim)return null;for(let k=0;k<sec*60&&sim.state==='running';k++){stepSim(sim,1/60);for(const ev of sim.events)onSimEvent(ev)}updateSimVisual(sim,true);return sim.state}};
+</script></body></html>

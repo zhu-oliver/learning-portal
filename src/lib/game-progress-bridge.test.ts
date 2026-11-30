@@ -64,6 +64,22 @@ describe("game progress browser bridge", () => {
     expect(game.fetch).not.toHaveBeenCalled();
     expect(JSON.parse(game.storage.getItem("mathArmyStars"))[0]).toBe(2);
   });
+  it.each([
+    ["bridge-builder", "bridgeBuilderStars", 25],
+    ["circuit-city", "circuitCityStars", 15],
+  ] as const)("saves %s milestones privately and keeps guest milestones temporary", async (name, key, levels) => {
+    const account = bridge(name, { stars: [1] }, { [key]: "[3]" });
+    expect(JSON.parse(account.storage.getItem(key))).toEqual([1, ...Array(levels - 1).fill(0)]);
+    account.storage.setItem(key, JSON.stringify([1, 3]));
+    await vi.advanceTimersByTimeAsync(500);
+    expect(JSON.parse(String(account.fetch.mock.calls[0][1]?.body)).progress.stars.slice(0, 2)).toEqual([1, 3]);
+    expect(account.stored.get(key)).toBe("[3]");
+    const guest = bridge(name, { stars: [] }, { [key]: "[3]" }, true);
+    guest.storage.setItem(key, "[2]");
+    await vi.advanceTimersByTimeAsync(500);
+    expect(guest.fetch).not.toHaveBeenCalled();
+    expect(guest.stored.get(key)).toBe("[3]");
+  });
   it.each(["ecosystem-island", "time-traveler", "fraction-factory", "typing-ninja", "map-quest"] as const)("translates %s's progress without saving device settings", async gameName => {
     const game = bridge(gameName);
     if (gameName === "ecosystem-island") game.storage.setItem("ecoIsland.v1.stars", '{"1":3,"3":2}');

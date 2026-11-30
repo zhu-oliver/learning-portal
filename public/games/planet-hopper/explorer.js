@@ -624,6 +624,7 @@ function cancelAutopilot() {
   if (autopilot || holding) { autopilot=false; holding=null; updateStatus(); }
 }
 function holdAtDestination() {
+  window.gameMusic.effect('collect');
   autopilot=false; holding=selected;
   heldBodyPosition.copy(selected.group.position);
   snapCamera=true;
@@ -631,6 +632,7 @@ function holdAtDestination() {
 }
 $('autopilotBtn').addEventListener('click',()=>{
   window.portalSound?.play('select');
+  if(!autopilot)window.gameMusic.effect('travel');
   autopilot=!autopilot; holding=null;
   controls.clear();
   document.querySelectorAll('[data-control]').forEach(button=>button.classList.remove('active'));
@@ -771,7 +773,7 @@ camera.lookAt(ship.position);
 let last=performance.now();
 function loop(now) {
   const dt=Math.min(.05,(now-last)/1000);
-  last=now; tick(dt); renderer.render(scene,camera); requestAnimationFrame(loop);
+  last=now; tick(dt); window.gameMusic.update(running); renderer.render(scene,camera); requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 window.__explorer={get state(){return {running,selected:selected.name,autopilot,position:ship.position.toArray(),distance:ship.position.distanceTo(selected.group.position),bodies:bodies.map(body=>body.name),orbits:bodies.filter(body=>!body.parent).map(body=>({name:body.name,radius:body.orbit,position:body.group.position.toArray()}))} }};

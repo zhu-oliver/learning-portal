@@ -11,12 +11,16 @@ import TypingNinjaPage from "@/app/learn/reading/typing-ninja/page";
 import TimeTravelerPage from "@/app/learn/science/time-traveler/page";
 import MapQuestPage from "@/app/learn/science/map-quest/page";
 import PlanetHopperPage from "@/app/learn/science/planet-hopper/page";
+import BridgeBuilderPage from "@/app/learn/science/bridge-builder/page";
+import CircuitCityPage from "@/app/learn/science/circuit-city/page";
 import { GET as ecosystem } from "@/app/learn/science/ecosystem-island/play/route";
 import { GET as fraction } from "@/app/learn/math/fraction-factory/play/route";
 import { GET as typing } from "@/app/learn/reading/typing-ninja/play/route";
 import { GET as time } from "@/app/learn/science/time-traveler/play/route";
 import { GET as map } from "@/app/learn/science/map-quest/play/route";
 import { GET as planet } from "@/app/learn/science/planet-hopper/play/route";
+import { GET as bridgeBuilder } from "@/app/learn/science/bridge-builder/play/route";
+import { GET as circuitCity } from "@/app/learn/science/circuit-city/play/route";
 import nextConfig from "../../next.config";
 
 const mocks = vi.hoisted(() => ({ user: vi.fn(), auth: vi.fn() }));
@@ -27,6 +31,8 @@ vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NOT_FOUND
 beforeEach(() => { mocks.user.mockResolvedValue({ id: "google:owner" }); mocks.auth.mockResolvedValue({ user: { id: "google:owner" } }); });
 
 const games = [
+  { name: "Bridge Builder", subject: "science", slug: "bridge-builder", page: BridgeBuilderPage, get: bridgeBuilder, menu: '<button id="play">Play</button>', marker: "bridgeBuilderStars", existing: "Play Ecosystem Island" },
+  { name: "Circuit City", subject: "science", slug: "circuit-city", page: CircuitCityPage, get: circuitCity, menu: '<div id="labels"><button class="terminal">+</button></div>', marker: "Circuit City 3D", existing: "Play Ecosystem Island" },
   { name: "Planet Hopper", subject: "science", slug: "planet-hopper", page: PlanetHopperPage, get: planet, menu: '<button id="startBtn">Start exploring</button>', marker: "Solar System Explorer", existing: "Play Map Quest" },
   { name: "Map Quest", subject: "science", slug: "map-quest", page: MapQuestPage, get: map, menu: '<button id="play">Choose a quiz</button>', marker: "mapquest-v1", existing: "Play Time Traveler" },
   { name: "Time Traveler", subject: "science", slug: "time-traveler", page: TimeTravelerPage, get: time, menu: '<button id="play">Play</button>', marker: "timeTraveler_progress_v1", existing: "Play Ecosystem Island" },
@@ -69,7 +75,12 @@ describe.each(games)("$name integration", (game) => {
     expect(response.headers.get("content-security-policy")).toContain(`connect-src '${game.slug === "planet-hopper" ? "none" : "self"}'`);
     const html = await response.text();
     expect(html).toContain(game.marker);
-    expect(html).toContain("/games/vendor/three-0.160.0/three.module.js");
+    if (game.slug === "circuit-city") {
+      expect(html).toContain('/games/circuit-city/game.js');
+      expect(await readFile(path.join(process.cwd(), "public", "games", "circuit-city", "game.js"), "utf8"))
+        .toContain('/games/math-army/vendor/build/three.module.js');
+      await access(path.join(process.cwd(), "public", "games", "circuit-city", "engine.js"));
+    } else expect(html).toContain("/games/vendor/three-0.160.0/three.module.js");
     expect(html).not.toMatch(/<script[^>]+src=["']https?:\/\//);
     if (game.slug !== "map-quest" && game.slug !== "planet-hopper") expect(html).not.toMatch(/https?:\/\//);
   });

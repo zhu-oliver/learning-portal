@@ -68,6 +68,7 @@ describe("Math Kart integration", () => {
     expect(game).not.toContain("cdn.jsdelivr.net");
     expect(game).toContain("/games/math-army/vendor/");
     expect(game).toContain("RoundedBoxGeometry");
+    expect(game.indexOf("/games/game-sound.js")).toBeLessThan(game.indexOf("/games/math-kart/audio.js"));
     expect(game).toContain("Champion Circuit");
     expect(game).toContain("mathKartStars");
     expect(game).toContain("mathKartPlayers");

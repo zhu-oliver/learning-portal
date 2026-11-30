@@ -311,6 +311,7 @@ function quality(){const low=isLow();renderer.setPixelRatio(low?1:Math.min(devic
 
 
 let sim, activeLesson=null, lessonCase=0, lessonPlan=null, lessonRecords=[null,null], tab='Plants', tool='inspect', speed=1, paused=true, screen='', accumulator=0, clock=0, toastTimer, audio, lastInspect='', notices={};
+window.gameMusic.useAudio(()=>!mute&&audio?.state==='running'?{context:audio,master:audio.destination}:null);
 const icons={Plants:'🌱',Animals:'🐾',Hunters:'🦊',Care:'💧'};
 const getPlan=()=>lessonPlan||plans[sim.state.level-1]||sandbox;
 const unlocked=()=>{let n=1;while(n<plans.length&&best[n])n++;return n};
@@ -384,7 +385,7 @@ for(const el of document.querySelectorAll('[data-speed]'))el.onclick=()=>{setSpe
 $('#reset').onclick=()=>{if(activeLesson===null)loadLevel(sim.state.level);else loadLesson(activeLesson,lessonCase);toast('Fresh start!');ping('select')};
 $('#graphics').onclick=()=>{gfx=({Auto:'High',High:'Low',Low:'Auto'})[gfx];store.set('graphics',gfx);quality();toast(`Graphics: ${gfx}${gfx==='Auto'?` (${isLow()?'Low':'High'})`:''}`);ping('select')};
 function soundUI(){$('#sound').textContent=mute?'🔇':'🔊';$('#sound').setAttribute('aria-pressed',String(!mute));$('#sound').title=mute?'Sound off':'Sound on'}
-$('#sound').onclick=()=>{mute=!mute;store.set('mute',mute);soundUI();ping('select')};
+$('#sound').onclick=()=>{mute=!mute;if(mute)window.gameMusic.stop();store.set('mute',mute);soundUI();ping('select')};
 $('#zoomIn').onclick=()=>zoomBy(.83);$('#zoomOut').onclick=()=>zoomBy(1.20);$('#homeCam').onclick=resetCamera;
 $('#clearInspect').onclick=()=>{sim.state.selected=null;update()};
 const lists=[['Plants','plants','#3a9157'],['Grazers','grazers','#945cc3'],['Hunters','hunters','#c65b3d'],['Bees','bees','#b48015'],['Recyclers','recyclers','#398da1']];
@@ -477,6 +478,7 @@ window.__game={get state(){return sim.state},get level(){return sim.state.level}
 loadLevel(1);soundUI();quality();new ResizeObserver(resize).observe(world);$('#boot').hidden=true;show('title');
 let last=performance.now(),ui=0,draw=0,animalClock=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;ui+=dt;draw+=dt;
+ window.gameMusic.update(!screen);
  if(!paused&&!screen&&sim.state.status==='running'){animalClock+=dt*speed;accumulator+=dt*speed;while(accumulator>=STEP){sim.tick();accumulator-=STEP}checkStatus()}
  if(ui>.16){ui=0;if(!screen)update()}
  if(draw>=(isLow()?.031:0)){draw=0;const alpha=!paused&&!screen&&sim.state.status==='running'?accumulator/STEP:1;drawEntities(sim.state,animalClock,alpha);atmosphere(sim.state,clock);renderer.render(scene,camera)}

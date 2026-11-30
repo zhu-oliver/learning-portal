@@ -130,6 +130,7 @@ describe("learning pages", () => {
       ["Spelling Snake", "reading", "spelling-snake"], ["Typing Ninja", "reading", "typing-ninja"],
       ["Ecosystem Island", "science", "ecosystem-island"], ["Time Traveler", "science", "time-traveler"],
       ["Map Quest", "science", "map-quest"], ["Planet Hopper", "science", "planet-hopper"],
+      ["Bridge Builder", "science", "bridge-builder"], ["Circuit City", "science", "circuit-city"],
     ];
     expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(expected.length);
     for (const [name, subject, slug] of expected) {

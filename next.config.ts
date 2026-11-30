@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     "/learn/science/time-traveler/play": ["./src/games/time-traveler/index.html"],
     "/learn/science/map-quest/play": ["./src/games/map-quest/index.html"],
     "/learn/science/planet-hopper/play": ["./src/games/planet-hopper/index.html"],
+    "/learn/science/bridge-builder/play": ["./src/games/bridge-builder/index.html"],
+    "/learn/science/circuit-city/play": ["./src/games/circuit-city/index.html"],
     "/learn/math/fraction-factory/play": ["./src/games/fraction-factory/index.html"],
     "/learn/reading/typing-ninja/play": ["./src/games/typing-ninja/index.html"],
   },
@@ -42,6 +44,12 @@ const nextConfig: NextConfig = {
       headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
     }, {
       source: "/learn/science/planet-hopper/play",
+      headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+    }, {
+      source: "/learn/science/bridge-builder/play",
+      headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+    }, {
+      source: "/learn/science/circuit-city/play",
       headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
     }, {
       source: "/learn/math/fraction-factory/play",
