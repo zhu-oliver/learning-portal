@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b2433">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 12h24L16 4z' fill='%23e8c36a'/%3E%3Cpath d='M6 13h3v13H6zm5.6 0h3v13h-3zm5.8 0h3v13h-3zm5.6 0h3v13h-3zM4 26h24v3H4z' fill='%23f6ecd2'/%3E%3C/svg%3E">
+  <title>Greek Odyssey | The Muse's Lost Scrolls</title>
+  <link rel="stylesheet" href="./game.css">
+</head>
+<body>
+<main id="game" aria-label="Greek Odyssey, a 3D role-playing game about ancient Greek history">
+  <canvas id="scene" aria-label="Three-dimensional world of ancient Greece. Use WASD or arrow keys to walk, E to talk."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+
+  <header class="hud-top" id="hud" hidden>
+    <div class="status-card">
+      <div class="rank-row"><span class="laurel" aria-hidden="true">&#10086;</span><div><span class="eyebrow">Rank</span><strong id="rankTitle">Wanderer</strong></div></div>
+      <div class="kleos-bar" role="progressbar" aria-label="Kleos toward next rank" aria-valuemin="0" aria-valuemax="100" id="kleosBar"><i id="kleosFill"></i></div>
+      <div class="stat-row">
+        <span title="Kleos (glory)"><b aria-hidden="true">&#9733;</b> <span id="kleosValue">0</span> kleos</span>
+        <span title="Owl drachmae"><b aria-hidden="true">&#9679;</b> <span id="drachmaeValue">0</span> dr.</span>
+      </div>
+      <div class="scrolls" id="scrolls" aria-label="Scrolls recovered"></div>
+    </div>
+    <nav class="hud-buttons" aria-label="Game menu">
+      <button id="questButton" title="Quest log (J)"><span aria-hidden="true">&#128220;</span><span class="btn-label">Quests</span></button>
+      <button id="codexButton" title="Codex of knowledge (C)"><span aria-hidden="true">&#127963;</span><span class="btn-label">Codex</span></button>
+      <button id="mapButton" title="Map (M)"><span aria-hidden="true">&#129517;</span><span class="btn-label">Map</span></button>
+      <button id="soundButton" aria-pressed="true" title="Sound on/off (N)"><span id="soundIcon" aria-hidden="true">&#128266;</span><span class="btn-label" id="soundLabel">Sound on</span></button>
+      <button id="helpButton" title="Help (H)"><span aria-hidden="true">?</span><span class="btn-label">Help</span></button>
+      <button id="menuButton" title="Menu (Esc)"><span aria-hidden="true">&#9776;</span><span class="btn-label">Menu</span></button>
+    </nav>
+  </header>
+
+  <aside class="side" id="side" hidden>
+    <div class="minimap-wrap">
+      <canvas id="minimap" width="200" height="200" aria-label="Minimap. North is up."></canvas>
+      <span class="compass" aria-hidden="true">N</span>
+    </div>
+    <section class="tracker" id="tracker" aria-live="polite" aria-label="Current quest"></section>
+  </aside>
+
+  <div id="regionBanner" class="region-banner" aria-live="polite"><strong></strong><span></span></div>
+  <div id="prompt" class="prompt" hidden></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="banner" class="banner" hidden><span class="banner-kicker"></span><strong></strong><span class="banner-sub"></span></div>
+  <div id="raceHud" class="race-hud" hidden><span id="raceLabel">Get ready</span><strong id="raceTime">8.0</strong></div>
+
+  <section id="dialogue" class="dialogue" role="dialog" aria-modal="false" aria-labelledby="dlgName" hidden>
+    <div class="portrait" id="dlgPortrait" aria-hidden="true"></div>
+    <div class="dlg-body">
+      <div class="dlg-head"><h2 id="dlgName"></h2><span id="dlgTitle" class="dlg-title"></span><span id="dlgEra" class="era-chip"></span></div>
+      <p id="dlgText" aria-live="polite"></p>
+      <div id="dlgChoices" class="choices"></div>
+    </div>
+    <button class="close-x" id="dlgClose" aria-label="End conversation">&times;</button>
+  </section>
+
+  <section id="questPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="questTitle" hidden>
+    <div class="panel-head"><h2 id="questTitle">Quest log</h2><button class="close-x" data-close aria-label="Close quest log">&times;</button></div>
+    <div id="questList" class="panel-body"></div>
+  </section>
+
+  <section id="codexPanel" class="panel wide" role="dialog" aria-modal="true" aria-labelledby="codexTitle" hidden>
+    <div class="panel-head"><h2 id="codexTitle">Clio's Codex <span id="codexCount"></span></h2><button class="close-x" data-close aria-label="Close codex">&times;</button></div>
+    <div class="tabs" role="tablist" id="codexTabs"></div>
+    <div id="codexList" class="panel-body codex-grid"></div>
+  </section>
+
+  <section id="mapPanel" class="panel wide" role="dialog" aria-modal="true" aria-labelledby="mapTitle" hidden>
+    <div class="panel-head"><h2 id="mapTitle">Map of Hellas</h2><button class="close-x" data-close aria-label="Close map">&times;</button></div>
+    <div class="panel-body map-body">
+      <canvas id="worldMap" width="560" height="580" aria-label="Full map of the game world"></canvas>
+      <ul class="legend">
+        <li><i class="lg-you"></i>You</li><li><i class="lg-quest"></i>New quest (!)</li><li><i class="lg-ready"></i>Return here (?)</li>
+        <li><i class="lg-help"></i>Someone to meet</li><li><i class="lg-item"></i>Quest item</li><li><i class="lg-beacon"></i>Golden beacon</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="helpPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <div class="panel-head"><h2 id="helpTitle">How to play</h2><button class="close-x" data-close aria-label="Close help">&times;</button></div>
+    <div class="panel-body help">
+      <p>Clio's scrolls of history are scattered. Talk to people, solve their puzzles and recover <b>8 scrolls</b>.</p>
+      <dl class="keys">
+        <dt>WASD / arrows</dt><dd>Walk (hold <kbd>Shift</kbd> to sprint)</dd>
+        <dt>Click the ground</dt><dd>Walk there · click a person to go and talk</dd>
+        <dt><kbd>E</kbd> / <kbd>Enter</kbd></dt><dd>Talk or inspect</dd>
+        <dt><kbd>Space</kbd></dt><dd>Jump</dd>
+        <dt>Drag / <kbd>Q</kbd> <kbd>R</kbd></dt><dd>Turn the camera · scroll wheel to zoom</dd>
+        <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Choose an answer in conversations</dd>
+        <dt><kbd>J</kbd> <kbd>C</kbd> <kbd>M</kbd></dt><dd>Quests · Codex · Map</dd>
+        <dt><kbd>N</kbd></dt><dd>Sound on / off</dd>
+      </dl>
+      <h3>Markers</h3>
+      <p><b class="mk gold">!</b> new quest &nbsp; <b class="mk gold">?</b> return to finish &nbsp; <b class="mk blue">&bull;</b> someone your quest needs. Follow the golden beacon of light.</p>
+      <h3>Myth or history?</h3>
+      <p>Every character shows a label: <span class="era-chip">Real person</span> <span class="era-chip">Fictional</span> <span class="era-chip">Myth</span>. Codex entries are tagged <b>Myth</b>, <b>History</b>, <b>Legend</b> or <b>Archaeology</b>. Clio's lyre lets you meet people who lived centuries apart, so remember to check the dates!</p>
+    </div>
+  </section>
+
+  <section id="menuPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
+    <div class="panel-head"><h2 id="menuTitle">Paused</h2><button class="close-x" data-close aria-label="Close menu">&times;</button></div>
+    <div class="panel-body menu">
+      <button id="resumeButton" class="primary">Resume journey</button>
+      <label class="toggle"><input type="checkbox" id="soundToggle" checked> Sound effects and music</label>
+      <label class="toggle"><input type="checkbox" id="musicToggle" checked> Lyre music</label>
+      <label class="toggle"><input type="checkbox" id="motionToggle"> Reduce motion</label>
+      <label class="toggle"><input type="checkbox" id="qualityToggle" checked> High-quality graphics (turn off if the game is slow)</label>
+      <p class="saved-note">Your progress saves automatically in this browser.</p>
+      <button id="resetButton" class="danger">Start a new game…</button>
+    </div>
+  </section>
+
+  <div id="touchControls" class="touch" hidden>
+    <div id="stick" class="stick" aria-hidden="true"><i id="stickKnob"></i></div>
+    <div class="touch-buttons">
+      <button id="touchJump" aria-label="Jump">&#8593;</button>
+      <button id="touchSprint" aria-label="Sprint" aria-pressed="false">&#187;</button>
+      <button id="touchTalk" class="talk" aria-label="Talk or inspect">Talk</button>
+    </div>
+  </div>
+
+  <div id="fade" class="fade"></div>
+
+  <section id="startScreen" class="start" aria-labelledby="startTitle">
+    <div class="start-card">
+      <p class="eyebrow">An adventure through ancient Greece</p>
+      <h1 id="startTitle">Greek Odyssey<span>The Muse's Lost Scrolls</span></h1>
+      <p class="lede">Walk from the Bronze Age palaces of Crete to the Parthenon of Athens. Meet gods of myth, philosophers, hoplites, Spartans and scribes. Recover Clio's eight scrolls before history is forgotten!</p>
+      <div class="start-buttons">
+        <button id="continueButton" class="primary" hidden>Continue journey</button>
+        <button id="newButton" class="primary">Begin a new journey</button>
+      </div>
+      <p class="hint">WASD to walk · E to talk · click to move · works with touch. Sound plays after you press a button.</p>
+      <p class="hint"><a class="portal-link" href="/games" target="_top">&larr; All games</a></p>
+      <p id="loadingNote" class="hint">Building Hellas…</p>
+    </div>
+  </section>
+
+  <section id="victoryScreen" class="start victory" aria-labelledby="victoryTitle" hidden>
+    <div class="start-card">
+      <p class="eyebrow">History restored</p>
+      <h1 id="victoryTitle">Hero of Hellas!</h1>
+      <p class="lede" id="victoryText"></p>
+      <div class="start-buttons"><button id="keepExploring" class="primary">Keep exploring</button></div>
+    </div>
+  </section>
+
+  <div id="startupError" class="startup-error" role="alert" hidden></div>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

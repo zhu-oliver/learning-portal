@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Gamepad2 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { arcadeGames } from "@/lib/arcade-game";
+import { greekOdyssey } from "@/lib/adventure-games";
 
 export const metadata = { title: "Games" };
 
@@ -21,8 +22,14 @@ export default function PublicGamesPage() {
           <h2>{game.name}</h2><p>{game.description}</p>
           <span className="card-action">Play {game.name} <ArrowRight size={19} /></span>
         </Link>,
-      )}</div>
-      <p className="small-note">Games work without an account. Progress is temporary and isn&apos;t saved while signed out. Sign in to save progress to your account.</p>
+      )}
+        <Link href={`/games/${greekOdyssey.slug}`} className="subject-card theme-science">
+          <span className="module-count">{greekOdyssey.subject}</span>
+          <h2>{greekOdyssey.name}</h2><p>{greekOdyssey.description}</p>
+          <span className="card-action">Play {greekOdyssey.name} <ArrowRight size={19} /></span>
+        </Link>
+      </div>
+      <p className="small-note">Games work without an account. Progress is temporary and isn&apos;t saved while signed out. Sign in to save progress to your account. Greek Odyssey saves your journey in this browser only.</p>
     </main>
     <footer className="site-footer container"><span>Little Oak learning club</span><Link href="/privacy">Privacy &amp; parent notes</Link><Link href="/">Sign in to save game progress</Link></footer>
   </div>;

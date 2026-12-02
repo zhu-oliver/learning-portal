@@ -21,6 +21,12 @@ The portal assets in `public/science-experiments/<slug>` were imported from `C:\
 
 Run `npm run test:experiments` for the imported physics/replay regression suites, which exercise the actual public model files. CI runs them and checks that every lab HTML, stylesheet and module is included when copying `public` into the standalone deployment. No additional application service or SQL migration is required.
 
+## Greek Odyssey history adventure
+
+`/games/greek-odyssey` is a public 3D role-playing game about ancient Greece (gods on the Acropolis, philosophers and mathematicians, Athens, Sparta, democracy, the hoplite army, Minoans, Mycenaeans and the Greek alphabet), with quests, dialogue quizzes and a codex. It is also linked from `/games` and the signed-in Science page. WebGL is required. Progress is saved in the browser's local storage only (`greek-odyssey-save-v1`); there is no account-progress integration.
+
+The assets in `public/adventures/greek-odyssey` were imported from `C:\games\greek-odyssey` without changing the original's behaviour. The portal copy imports the shared Three.js 0.170.0 runtime from `public/games/math-army/vendor/build`, keeps the needed Three.js add-ons under `addons/`, and adds an "All games" link. Future imports must preserve those changes. The same-origin framing exception and CSP used for the science labs also apply to this game's `index.html`. `npm run test:experiments` runs its content, quest-state and map-layout tests against the public modules.
+
 ## Portal features
 
 - Google login and sign-out using Auth.js (NextAuth v5 beta, pinned).

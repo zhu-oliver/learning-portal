@@ -48,6 +48,26 @@ jobs:
             public/science-experiments/gravity-playground/index.html \
             public/science-experiments/gravity-playground/playground.css public/science-experiments/gravity-playground/playground.js \
             public/science-experiments/gravity-playground/gravity.mjs \
+            public/adventures/greek-odyssey/addons/math/SimplexNoise.js \
+            public/adventures/greek-odyssey/addons/objects/Sky.js \
+            public/adventures/greek-odyssey/addons/postprocessing/EffectComposer.js \
+            public/adventures/greek-odyssey/addons/postprocessing/GTAOPass.js \
+            public/adventures/greek-odyssey/addons/postprocessing/MaskPass.js \
+            public/adventures/greek-odyssey/addons/postprocessing/OutputPass.js \
+            public/adventures/greek-odyssey/addons/postprocessing/Pass.js \
+            public/adventures/greek-odyssey/addons/postprocessing/RenderPass.js \
+            public/adventures/greek-odyssey/addons/postprocessing/ShaderPass.js \
+            public/adventures/greek-odyssey/addons/postprocessing/UnrealBloomPass.js \
+            public/adventures/greek-odyssey/addons/shaders/CopyShader.js \
+            public/adventures/greek-odyssey/addons/shaders/GTAOShader.js \
+            public/adventures/greek-odyssey/addons/shaders/LuminosityHighPassShader.js \
+            public/adventures/greek-odyssey/addons/shaders/OutputShader.js \
+            public/adventures/greek-odyssey/addons/shaders/PoissonDenoiseShader.js \
+            public/adventures/greek-odyssey/audio.mjs public/adventures/greek-odyssey/content.mjs \
+            public/adventures/greek-odyssey/game.css public/adventures/greek-odyssey/game.js \
+            public/adventures/greek-odyssey/graphics.mjs public/adventures/greek-odyssey/index.html \
+            public/adventures/greek-odyssey/layout.mjs public/adventures/greek-odyssey/state.mjs \
+            public/adventures/greek-odyssey/world.mjs \
             src/games/math-army/index.html src/games/math-kart/index.html \
             src/games/spelling-snake/index.html src/games/code-commander/index.html \
             src/games/ecosystem-island/index.html src/games/fraction-factory/index.html \

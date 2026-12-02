@@ -44,6 +44,27 @@ describe("science experiment player", () => {
     expect(focus).toHaveBeenCalledOnce();
   });
 
+  it("plays a game with its own ready marker, labels and note", async () => {
+    render(<ScienceExperimentPlayer name="Greek Odyssey" src="/adventures/greek-odyssey/index.html" kind="game" readyFlag="gameReady" note="Saved in this browser only." />);
+    const frame = screen.getByTitle<HTMLIFrameElement>("Greek Odyssey: interactive learning game");
+    const game = document.implementation.createHTMLDocument();
+    game.body.innerHTML = "<canvas></canvas>";
+    game.documentElement.dataset.experimentReady = "true";
+    Object.defineProperty(frame, "contentDocument", { value: game });
+    fireEvent.load(frame);
+    expect(screen.getByRole("alert")).toHaveTextContent("Greek Odyssey could not start. Check your connection and that your browser supports WebGL, then try Restart game.");
+    expect(screen.getByRole("link", { name: "Open game in a new tab" })).toHaveAttribute("href", "/adventures/greek-odyssey/index.html");
+    expect(screen.getByText("Saved in this browser only.")).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Restart game" }));
+    const restarted = screen.getByTitle<HTMLIFrameElement>("Greek Odyssey: interactive learning game");
+    const ready = document.implementation.createHTMLDocument();
+    ready.body.innerHTML = "<canvas></canvas>";
+    ready.documentElement.dataset.gameReady = "true";
+    Object.defineProperty(restarted, "contentDocument", { value: ready });
+    fireEvent.load(restarted);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("reports unsupported fullscreen without concealing an existing startup error", async () => {
     renderLab(false);
     await userEvent.setup().click(screen.getByRole("button", { name: "Fullscreen" }));

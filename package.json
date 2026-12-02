@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:experiments": "node --test src/experiments/fizeau/physics.test.mjs src/experiments/fizeau/replay.test.mjs src/experiments/wave-pool/waves.test.mjs src/experiments/magnet-generator/induction.test.mjs src/experiments/magnet-generator/hydro.test.mjs src/experiments/gravity-playground/gravity.test.mjs",
+    "test:experiments": "node --test src/experiments/fizeau/physics.test.mjs src/experiments/fizeau/replay.test.mjs src/experiments/wave-pool/waves.test.mjs src/experiments/magnet-generator/induction.test.mjs src/experiments/magnet-generator/hydro.test.mjs src/experiments/gravity-playground/gravity.test.mjs src/experiments/greek-odyssey/game.test.mjs src/experiments/greek-odyssey/layout.test.mjs",
     "ai:connector": "node --env-file=.env.ai-connector.local --experimental-strip-types scripts/ai-connector.mjs"
   },
   "dependencies": {

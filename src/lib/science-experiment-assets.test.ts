@@ -4,14 +4,19 @@ import { describe, expect, it } from "vitest";
 import { scienceExperiments } from "@/modules/science-experiments";
 import nextConfig from "../../next.config";
 
+const bundles = [
+  ...scienceExperiments.map(({ slug }) => ({ slug, entry: `/science-experiments/${slug}/index.html`, home: ".brand", homeHref: "/science/experiments" })),
+  { slug: "greek-odyssey", entry: "/adventures/greek-odyssey/index.html", home: ".portal-link", homeHref: "/games" },
+];
+
 describe("bundled science experiment assets", () => {
-  it.each(scienceExperiments)("resolves $slug HTML, styles and module imports entirely inside the portal", async ({ slug }) => {
+  it.each(bundles)("resolves $slug HTML, styles and module imports entirely inside the portal", async ({ entry: entryPath, home, homeHref }) => {
     const origin = "https://portal.example";
-    const entry = new URL(`/science-experiments/${slug}/index.html`, origin);
+    const entry = new URL(entryPath, origin);
     const html = await readFile(path.join(process.cwd(), "public", entry.pathname), "utf8");
     const doc = new DOMParser().parseFromString(html, "text/html");
-    expect(doc.querySelector(".brand")?.getAttribute("href")).toBe("/science/experiments");
-    expect(doc.querySelector(".brand")?.getAttribute("target")).toBe("_top");
+    expect(doc.querySelector(home)?.getAttribute("href")).toBe(homeHref);
+    expect(doc.querySelector(home)?.getAttribute("target")).toBe("_top");
     expect(doc.querySelector("script:not([src])")).toBeNull();
     const references = [
       ...Array.from(doc.querySelectorAll("script[src]"), node => node.getAttribute("src")!),
@@ -36,7 +41,7 @@ describe("bundled science experiment assets", () => {
     expect(visited.has("/games/math-army/vendor/build/three.module.js")).toBe(true);
   });
 
-  it("allows same-origin framing only for the four lab documents and retains the global denial", async () => {
+  it("allows same-origin framing only for the four lab documents and Greek Odyssey and retains the global denial", async () => {
     const rules = await nextConfig.headers!();
     const labs = rules.find(rule => rule.source.startsWith("/science-experiments/"));
     expect(labs?.source).toBe("/science-experiments/:experiment(fizeau|wave-pool|magnet-generator|gravity-playground)/index.html");
@@ -46,6 +51,9 @@ describe("bundled science experiment assets", () => {
     expect(csp).toContain("frame-ancestors 'self'");
     expect(csp).toContain("script-src 'self';");
     expect(csp).toContain("connect-src 'none'");
+    const adventure = rules.find(rule => rule.source.startsWith("/adventures/"));
+    expect(adventure?.source).toBe("/adventures/greek-odyssey/index.html");
+    expect(adventure?.headers).toEqual(labs?.headers);
     expect(rules.find(rule => rule.source === "/(.*)")?.headers)
       .toContainEqual({ key: "X-Frame-Options", value: "DENY" });
     expect(await readFile(path.join(process.cwd(), "public", "games", "math-army", "vendor", "LICENSE"), "utf8"))

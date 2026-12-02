@@ -73,6 +73,8 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
       <Link className="button primary" href="/learn/science/bridge-builder">Play Bridge Builder <ArrowRight size={18} /></Link>
       <p>Circuit City: wire components, explore transistors, and create circuits in a 3D playground.</p>
       <Link className="button primary" href="/learn/science/circuit-city">Play Circuit City <ArrowRight size={18} /></Link>
+      <p>Greek Odyssey: walk through ancient Greece in a 3D adventure. Meet gods, philosophers, mathematicians, Spartans and Minoans, and complete quests about democracy, the Greek alphabet and more.</p>
+      <Link className="button primary" href="/games/greek-odyssey">Play Greek Odyssey <ArrowRight size={18} /></Link>
     </section>}
     <h2 className="lessons-title">Choose your grade</h2>
     <p className="history-intro">Ontario curriculum learning for Grades 1–8. Choose a grade to explore its topic lessons, guided activities, practice and separate mixed-format quizzes.</p>
