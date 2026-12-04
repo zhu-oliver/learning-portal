@@ -39,7 +39,7 @@ describe("Spelling Bee", () => {
     expect(screen.getByLabelText("Word list")).toBeInTheDocument();
   });
 
-  it.each([2, 3])("runs Lesson %i spelling then vocabulary and connects completed results to saving", async (number) => {
+  it.each([2, 3, 4])("runs Lesson %i spelling then vocabulary and connects completed results to saving", async (number) => {
     const user = userEvent.setup();
     render(<SpellingBee saveResults initialListId={`test-${number}`} quizTitle={`Lesson ${number} — quiz`} />);
     expect(screen.queryByLabelText("Word list")).not.toBeInTheDocument();

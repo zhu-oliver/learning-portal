@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { getSpellingList, spellingLists } from "./spelling";
 
 describe("predefined spelling tests", () => {
-  it("offers the three requested lists in the requested word order", () => {
-    expect(spellingLists.map((list) => list.id)).toEqual(["test-1", "test-2", "test-3"]);
+  it("offers all four lists in the requested word order", () => {
+    expect(spellingLists.map((list) => list.id)).toEqual(["test-1", "test-2", "test-3", "test-4"]);
     expect(spellingLists[0].words).toEqual([
       "assignment", "patient", "budge", "obedient", "alert", "accustom", "companion", "concept",
       "compatible", "burly", "jostle", "retirement", "distraction", "pedestrian", "obstacle",
@@ -16,8 +16,13 @@ describe("predefined spelling tests", () => {
       "carnivore", "ferocious", "gigantic", "obscure", "premature", "preserve", "puny", "prey",
       "option", "extinct", "ancestor", "comprehend", "survive", "duration", "carnivorous", "comprehension", "survivor",
     ]);
-    expect(getSpellingList("test-3")).toBe(spellingLists[2]);
-    expect(getSpellingList("test-4")).toBeUndefined();
+    expect(spellingLists[3].words).toEqual([
+      "sever", "jubilant", "accurate", "departure", "express", "approximate", "navigation", "horizon",
+      "nostalgia", "accuracy", "horizontal", "destination", "deteriorate", "course", "gale", "voyage",
+      "despair", "revive",
+    ]);
+    expect(getSpellingList("test-4")).toBe(spellingLists[3]);
+    expect(getSpellingList("test-5")).toBeUndefined();
   });
 
   it("has exactly one valid meaning question per word", () => {

@@ -48,7 +48,7 @@ describe("Ontario Grade 4 curriculum", () => {
       expect(getGradeCoverage(invalid, 4)).toBeUndefined();
     }
     expect(getGradeCoverage("spelling", 4)?.specificCount).toBe(3);
-    expect(spellingLists.map((list) => list.id)).toEqual(["test-1", "test-2", "test-3"]);
+    expect(spellingLists.map((list) => list.id)).toEqual(["test-1", "test-2", "test-3", "test-4"]);
   });
 
   it.each(subjects.flatMap((subject) => getGradeCourses(subject, 4).map((lesson) => [lesson.slug, lesson] as const)))(

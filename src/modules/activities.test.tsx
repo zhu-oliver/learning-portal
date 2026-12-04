@@ -85,7 +85,7 @@ describe("mixed activities for every published lesson", () => {
       expect(() => validateInteractiveAnswer(problem, expectedProblemAnswer(problem))).not.toThrow();
       expect(() => renderToStaticMarkup(<ProblemControl problem={problem} answer={[]} onChange={() => {}} disabled={false} language="en" />)).not.toThrow();
     }
-    expect(spellingLists.map((list) => list.words.length)).toEqual([15, 15, 17]);
+    expect(spellingLists.map((list) => list.words.length)).toEqual([15, 15, 17, 18]);
     for (const list of spellingLists) {
       const matching = vocabularyPractice[list.id][0];
       expect(matching.type).toBe("pairs");
