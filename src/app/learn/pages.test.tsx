@@ -263,8 +263,8 @@ describe("learning pages", () => {
     unmount();
     render(await LessonQuizPage({ params: Promise.resolve({ subject: "reading", lesson: "vocabulary", course: "custom" }) }));
     expect(screen.getByLabelText("Your words")).toBeInTheDocument();
-    await expect(CoursePage({ params: Promise.resolve({ subject: "reading", lesson: "vocabulary", course: "test-4" }) })).rejects.toThrow("not-found");
-    await expect(LessonQuizPage({ params: Promise.resolve({ subject: "reading", lesson: "vocabulary", course: "test-4" }) })).rejects.toThrow("not-found");
+    await expect(CoursePage({ params: Promise.resolve({ subject: "reading", lesson: "vocabulary", course: "test-100" }) })).rejects.toThrow("not-found");
+    await expect(LessonQuizPage({ params: Promise.resolve({ subject: "reading", lesson: "vocabulary", course: "test-100" }) })).rejects.toThrow("not-found");
   });
 
   it("opens Lesson 3's complete 17-word spelling and meaning quiz directly", async () => {
